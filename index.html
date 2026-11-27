@@ -10,21 +10,22 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 .screen{position:fixed;inset:0;display:none}
 .screen.on{display:block}
 
-/* Ticker banner */
-.ticker{position:fixed;top:0;left:0;right:0;height:44px;background:#c00;display:flex;align-items:center;overflow:hidden;z-index:10;border-bottom:3px solid #ffd400}
+/* Ticker banner (stays on top for the tap page and the video) */
+.ticker{position:fixed;top:0;left:0;right:0;height:44px;background:#c00;display:flex;align-items:center;overflow:hidden;z-index:30;border-bottom:3px solid #ffd400}
 .tag{background:#ffd400;color:#000;font-weight:900;padding:0 14px;height:100%;display:flex;align-items:center;white-space:nowrap;z-index:2;font-size:15px}
 .track{display:flex;white-space:nowrap;animation:scroll 30s linear infinite}
 .track span{padding-right:60px;font-weight:700;font-size:16px}
 @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-/* Tap page */
-#tap{background:radial-gradient(circle,#151515 0%,#000 70%);cursor:pointer}
-#tap .msg{position:absolute;top:44px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:clamp(26px,7vw,56px);font-weight:900;line-height:1.2}
-#tap .msg small{display:block;font-size:.4em;font-weight:400;color:#aaa;margin-top:18px;animation:blink 1.2s infinite}
+/* Tap page with flying coins */
+#tap{background:radial-gradient(circle,#1a1a1a 0%,#000 75%);cursor:pointer}
+#bgc{position:absolute;inset:0;width:100%;height:100%}
+#tap .msg{position:absolute;top:44px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:clamp(26px,7vw,56px);font-weight:900;line-height:1.2;text-shadow:0 0 12px #000,0 0 24px #000,0 3px 0 #000}
+#tap .msg small{display:block;font-size:.4em;font-weight:400;color:#ddd;margin-top:18px;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.3}}
 
-/* Video */
-video{width:100%;height:100%;object-fit:contain;background:#000}
+/* Video (sits under the ticker) */
+#vidScreen video{position:absolute;top:44px;left:0;width:100%;height:calc(100% - 44px);object-fit:contain;background:#000}
 #playBtn{position:fixed;left:50%;bottom:8%;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;transition:all .5s;background:#18c964;color:#000;font-weight:900;font-size:clamp(22px,6vw,40px);padding:18px 34px;border-radius:14px;border:4px solid #fff;text-decoration:none;box-shadow:0 0 30px #18c964;white-space:nowrap;z-index:20}
 #playBtn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);animation:pulse 1.4s infinite}
 @keyframes pulse{50%{box-shadow:0 0 60px #18c964}}
@@ -37,8 +38,8 @@ video{width:100%;height:100%;object-fit:contain;background:#000}
 .overlay h1{font-size:clamp(28px,8vw,54px);color:#18c964}
 .overlay p{color:#ccc;max-width:440px;line-height:1.45}
 .btn{background:#18c964;color:#000;border:0;font-weight:900;font-size:22px;padding:14px 30px;border-radius:12px;cursor:pointer}
-.btn.alt{background:#333;color:#fff;font-size:15px;padding:9px 16px}
-#backBtn{position:absolute;top:10px;right:10px;z-index:5}
+.btn.alt{background:#333;color:#fff;font-size:14px;padding:8px 14px;opacity:.85}
+#backBtn{position:absolute;bottom:10px;right:10px;z-index:5}
 
 /* Ryan coin slot */
 .slot{width:90px;height:14px;background:#111;border:3px solid #555;border-radius:4px;position:relative;margin-top:70px}
@@ -47,16 +48,24 @@ video{width:100%;height:100%;object-fit:contain;background:#000}
 @keyframes drop{60%{transform:translateY(55px)}100%{transform:translateY(70px) scaleX(.15);opacity:0}}
 .credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
 #startBtn{display:none}
+
+/* Ryan coin price */
+.rprice{font-family:monospace;font-size:22px;font-weight:900;color:#18c964;position:relative;text-shadow:0 0 12px #18c96488}
+.pop{position:absolute;left:100%;top:0;margin-left:8px;color:#ffd400;white-space:nowrap;animation:pop 1.4s forwards}
+@keyframes pop{to{transform:translateY(-34px);opacity:0}}
 </style>
 </head>
 <body>
 
+<!-- TICKER (top of tap page and video) -->
+<div class="ticker" id="tickerBar">
+  <div class="tag">LIVE ●</div>
+  <div class="track" id="track"></div>
+</div>
+
 <!-- TAP PAGE -->
 <div id="tap" class="screen on">
-  <div class="ticker">
-    <div class="tag">LIVE ●</div>
-    <div class="track" id="track"></div>
-  </div>
+  <canvas id="bgc"></canvas>
   <div class="msg">
     Click to view Ryan's shitcoin pick of the week
     <small>tap anywhere</small>
@@ -74,8 +83,9 @@ video{width:100%;height:100%;object-fit:contain;background:#000}
   <canvas id="cv"></canvas>
   <button class="btn alt" id="backBtn">✕ Back to video</button>
   <div class="overlay" id="ov">
-    <h1 id="ovTitle">TSLA TO THE MOON 🚀</h1>
-    <p id="ovText">Shoot the red candles and the FUD before they tank the price. Grab the green candles to pump it.<br><br>Phone: drag your finger. Computer: arrow keys or WASD. Your rocket fires on its own.</p>
+    <h1 id="ovTitle">TSLA vs $RYAN 🚀</h1>
+    <p id="ovText">Shoot the red candles and the FUD before they tank the price. Grab the green candles to pump it. The better you play, the higher $RYAN goes.<br><br>Phone: drag your finger. Computer: arrow keys or WASD. Your rocket fires on its own.</p>
+    <div class="rprice" id="rprice"></div>
     <div class="slot"><div class="coin" id="coin">R</div></div>
     <div class="credit" id="credit">CREDIT 0</div>
     <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
@@ -86,6 +96,15 @@ video{width:100%;height:100%;object-fit:contain;background:#000}
 <script>
 const $ = id => document.getElementById(id);
 
+/* ---------- Saved Ryan coin stats ---------- */
+let ryanPrice = 0.0069, coinsIn = 0, ryanPct = 14000;
+try {
+  ryanPrice = +localStorage.getItem('ryanPrice') || 0.0069;
+  coinsIn = +localStorage.getItem('ryanCoins') || 0;
+  const p = localStorage.getItem('ryanPct');
+  if (p !== null) ryanPct = +p;
+} catch(e) {}
+
 /* ---------- Ticker with the viewer's current week ---------- */
 function weekLabel(){
   const d = new Date();
@@ -94,22 +113,76 @@ function weekLabel(){
   const f = x => x.toLocaleDateString('en-US', {month:'short', day:'numeric'});
   return 'WEEK OF ' + f(mon) + ' – ' + f(sun) + ', ' + sun.getFullYear();
 }
-const items = [
-  "BREAKING: RYAN'S SHITCOIN PICK — " + weekLabel(),
-  "$RYAN ▲ +4,200%",
-  "ANALYSTS: \"TRUST ME BRO\"",
-  "$HODL ▲ +69%",
-  "$RUG ▼ -99.9%",
-  "TO THE MOON 🚀",
-  "NOT FINANCIAL ADVICE"
-];
-const spans = items.map(s => '<span>' + s + '</span>').join('');
-$('track').innerHTML = spans + spans;
+function pctLabel(p){
+  return (p >= 100 ? '▲ +' : '▼ +') + Math.round(p).toLocaleString('en-US') + '%';
+}
+function updateTicker(){
+  const items = [
+    "BREAKING: RYAN'S SHITCOIN PICK — " + weekLabel(),
+    "$RYAN " + pctLabel(ryanPct),
+    "ANALYSTS: \"TRUST ME BRO\"",
+    "$HODL ▲ +69%",
+    "$RUG ▼ -99.9%",
+    "TO THE MOON 🚀",
+    "NOT FINANCIAL ADVICE"
+  ];
+  const spans = items.map(s => '<span>' + s + '</span>').join('');
+  $('track').innerHTML = spans + spans;
+}
+updateTicker();
+
+/* ---------- Flying coins on the tap page ---------- */
+const bg = $('bgc'), bx = bg.getContext('2d');
+let BW = 0, BH = 0, bgCoins = [], bgLast = performance.now();
+const SYM = ['R','$','₿','R','Ð','R'];
+function bgResize(){
+  const r = window.devicePixelRatio || 1;
+  BW = innerWidth; BH = innerHeight;
+  bg.width = BW * r; bg.height = BH * r;
+  bx.setTransform(r, 0, 0, r, 0, 0);
+}
+function newCoin(init){
+  const s = 14 + Math.random()*26;
+  return {x:Math.random()*BW, y:init ? Math.random()*BH : BH + s, s,
+    vy:30 + Math.random()*80, vx:(Math.random()-0.5)*40,
+    a:Math.random()*6, va:1 + Math.random()*3, sym:SYM[Math.random()*SYM.length | 0]};
+}
+bgResize();
+for (let i = 0; i < 28; i++) bgCoins.push(newCoin(true));
+addEventListener('resize', bgResize);
+
+function bgLoop(now){
+  const dt = Math.min((now - bgLast) / 1000, 0.05); bgLast = now;
+  if ($('tap').classList.contains('on')){
+    bx.clearRect(0, 0, BW, BH);
+    for (const c of bgCoins){
+      c.y -= c.vy*dt; c.x += c.vx*dt; c.a += c.va*dt;
+      if (c.y < -c.s*2 || c.x < -60 || c.x > BW + 60) Object.assign(c, newCoin(false));
+      bx.save();
+      bx.globalAlpha = 0.85;
+      bx.translate(c.x, c.y);
+      const sx = Math.cos(c.a);
+      bx.scale(Math.abs(sx) < 0.08 ? 0.08 : sx, 1);
+      bx.beginPath(); bx.arc(0, 0, c.s, 0, Math.PI*2);
+      const g = bx.createRadialGradient(-c.s*0.3, -c.s*0.3, 1, 0, 0, c.s);
+      g.addColorStop(0, '#fff3a0'); g.addColorStop(0.55, '#f5b400'); g.addColorStop(1, '#a06b00');
+      bx.fillStyle = g; bx.fill();
+      bx.lineWidth = 2; bx.strokeStyle = '#7a5200'; bx.stroke();
+      bx.fillStyle = '#5a3a00'; bx.font = '900 ' + Math.round(c.s) + 'px Arial';
+      bx.textAlign = 'center'; bx.textBaseline = 'middle';
+      bx.fillText(c.sym, 0, 1);
+      bx.restore();
+    }
+  }
+  requestAnimationFrame(bgLoop);
+}
+requestAnimationFrame(bgLoop);
 
 /* ---------- Screens ---------- */
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
   $(id).classList.add('on');
+  $('tickerBar').style.display = id === 'game' ? 'none' : 'flex';
 }
 
 const vid = $('vid');
@@ -143,6 +216,13 @@ $('backBtn').addEventListener('click', () => {
 $('startBtn').addEventListener('click', start);
 
 /* ---------- Ryan coin ---------- */
+function fmtR(p){
+  return p < 1 ? p.toFixed(4) : p.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function showRyan(){
+  $('rprice').textContent = '1 $RYAN = $' + fmtR(ryanPrice) + ' ▲';
+}
+
 function clink(){
   try{
     const a = new (window.AudioContext || window.webkitAudioContext)();
@@ -156,19 +236,35 @@ function clink(){
     });
   }catch(e){}
 }
+
 function needCoin(){
   const c = $('coin');
   c.classList.remove('drop'); void c.offsetWidth;
   $('credit').textContent = 'CREDIT 0';
   $('coinBtn').style.display = 'inline-block';
   $('startBtn').style.display = 'none';
+  showRyan();
 }
+
 $('coinBtn').addEventListener('click', () => {
   $('coinBtn').style.display = 'none';
   $('coin').classList.add('drop');
   setTimeout(() => {
     clink();
-    $('credit').textContent = 'CREDIT 1';
+    // Buying the dip pumps Ryan Coin 25–100%
+    const pct = 25 + Math.random()*75;
+    ryanPrice *= 1 + pct/100;
+    coinsIn++;
+    try {
+      localStorage.setItem('ryanPrice', ryanPrice);
+      localStorage.setItem('ryanCoins', coinsIn);
+    } catch(e) {}
+    showRyan();
+    const pop = document.createElement('span');
+    pop.className = 'pop';
+    pop.textContent = '+' + pct.toFixed(0) + '% 🚀';
+    $('rprice').appendChild(pop);
+    $('credit').textContent = 'CREDIT 1 · COINS IN: ' + coinsIn;
     $('startBtn').style.display = 'inline-block';
   }, 700);
 });
@@ -186,9 +282,12 @@ addEventListener('resize', () => { if ($('game').classList.contains('on')) resiz
 
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
 let P, bullets, foes, goods, parts, stars, hist;
-let price, lastPrice, lives, score, spawnT, goodT, fireT, histT, elapsed, flash;
+let price, lastPrice, lives, score, spawnT, goodT, fireT, histT, elapsed, flash, livePct;
 let running = false, last = 0;
 let best = 0; try { best = +localStorage.getItem('tslaBest') || 0; } catch(e) {}
+
+// How well you play sets $RYAN: score of 10,000 = +14,000%
+const perfPct = s => Math.min(14000, Math.round(s * 1.4));
 
 const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') e.preventDefault(); });
@@ -204,7 +303,7 @@ function reset(){
   P = {x:W/2, y:H-90, inv:0};
   bullets = []; foes = []; goods = []; parts = []; hist = [100];
   stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
-  price = 100; lastPrice = 100; lives = 3; score = 0;
+  price = 100; lastPrice = 100; lives = 3; score = 0; livePct = 0;
   spawnT = 0.5; goodT = 4; fireT = 0; histT = 0; elapsed = 0; flash = 0;
 }
 
@@ -219,8 +318,12 @@ function gameOver(){
   running = false;
   const s = Math.floor(score);
   if (s > best) { best = s; try { localStorage.setItem('tslaBest', best); } catch(e) {} }
+  ryanPct = perfPct(s);
+  try { localStorage.setItem('ryanPct', ryanPct); } catch(e) {}
+  updateTicker();
   $('ovTitle').textContent = price <= 0 ? 'MARGIN CALLED 📉' : 'RUGGED 💥';
   $('ovText').innerHTML = 'Final TSLA price: $' + Math.max(price,0).toFixed(2) +
+    '<br>$RYAN closed at ' + pctLabel(ryanPct) +
     '<br>Score: ' + s.toLocaleString() + '<br>Best: ' + best.toLocaleString();
   $('startBtn').textContent = 'BUY THE DIP (PLAY AGAIN)';
   needCoin();
@@ -338,6 +441,8 @@ function update(dt){
   histT -= dt;
   if (histT <= 0){ histT = 0.25; lastPrice = hist[hist.length-1]; hist.push(price); if (hist.length > 80) hist.shift(); }
 
+  livePct = perfPct(score);
+
   if (flash > 0) flash -= dt;
   if (lives <= 0 || price <= 0) gameOver();
 }
@@ -411,14 +516,32 @@ function draw(){
 
   if (flash > 0){ cx.fillStyle = 'rgba(255,0,0,' + flash + ')'; cx.fillRect(0, 0, W, H); }
 
-  // HUD
+  // HUD: TSLA vs $RYAN
   const up = price >= lastPrice;
-  cx.textAlign = 'left'; cx.textBaseline = 'top';
-  cx.font = 'bold 24px Arial'; cx.fillStyle = up ? '#18c964' : '#ff3b3b';
+  cx.textBaseline = 'top';
+
+  // Left: TSLA
+  cx.textAlign = 'left';
+  cx.font = 'bold 20px Arial'; cx.fillStyle = up ? '#18c964' : '#ff3b3b';
   cx.fillText('TSLA $' + price.toFixed(2) + (up ? ' ▲' : ' ▼'), 12, 12);
+
+  // Middle: VS
+  cx.textAlign = 'center';
+  cx.font = '900 16px Arial'; cx.fillStyle = '#fff';
+  cx.fillText('VS', W/2, 15);
+
+  // Right: $RYAN
+  cx.textAlign = 'right';
+  cx.font = 'bold 20px Arial'; cx.fillStyle = '#ffd400';
+  cx.fillText('$RYAN ▲ +' + livePct.toLocaleString('en-US') + '%', W - 12, 12);
+  cx.font = 'bold 13px Arial'; cx.fillStyle = '#ffd400aa';
+  cx.fillText('1 $RYAN = $' + fmtR(ryanPrice), W - 12, 38);
+
+  // Score and lives under TSLA
+  cx.textAlign = 'left';
   cx.font = 'bold 16px Arial'; cx.fillStyle = '#fff';
-  cx.fillText('Score ' + Math.floor(score).toLocaleString(), 12, 42);
-  cx.fillText('🚀'.repeat(Math.max(lives, 0)), 12, 64);
+  cx.fillText('Score ' + Math.floor(score).toLocaleString(), 12, 40);
+  cx.fillText('🚀'.repeat(Math.max(lives, 0)), 12, 62);
 }
 </script>
 </body>
