@@ -54,9 +54,9 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 @keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
 .credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
 #startBtn{display:none}
-.mission{display:none;background:#c00;border:3px solid #ffd400;border-radius:12px;padding:10px 18px;font-weight:900;font-size:20px;color:#fff;animation:pulse2 1s infinite}
-.mission small{font-size:14px;color:#ffd400}
-@keyframes pulse2{50%{transform:scale(1.05)}}
+.mission{display:none;background:rgba(24,201,100,.10);border:2px solid #18c964;border-radius:12px;padding:10px 20px;font-weight:900;font-size:19px;color:#fff;letter-spacing:.5px;box-shadow:0 0 18px rgba(24,201,100,.25);animation:pulse2 1.6s ease-in-out infinite}
+.mission small{font-size:14px;color:#9fe8c0;font-weight:700}
+@keyframes pulse2{50%{transform:scale(1.03);box-shadow:0 0 28px rgba(24,201,100,.45)}}
 .rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
 </style>
 </head>
@@ -96,7 +96,7 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
         <li>🟥 <b>Shoot red candles</b> to sink TSLA. Miss one and it climbs.</li>
         <li>🟩 <b>Fly into green candles</b> to pump $RYAN. Don't shoot them or miss them.</li>
         <li>🟨 <b>FUD boxes</b> take 3 shots. Blast them to pump $RYAN.</li>
-        <li>🚨 <b>Flashing blockers: DON'T shoot or touch them!</b> Dodge the parachuting Government Bailout, the diving Space Launch and the weaving Hovering Car for a $RYAN bonus.</li>
+        <li>🚨 <b>Flashing blockers: DON'T crash into them!</b> The parachuting Government Bailout, diving Space Launch, weaving Hovering Car and bobbing Reddit Post take a LOT of hits. Keep blasting to knock them back and destroy them for a big $RYAN pump. Let one get away and TSLA climbs.</li>
         <li>🤑 <b>Space Billionaire:</b> big $RYAN pump if you take him down. Don't get distracted!</li>
         <li>💥 3 lives. Survive to level up and 🔒 lock in your $RYAN price.</li>
         <li>🧶 Lose all lives = <b>RUG PULL.</b></li>
@@ -141,7 +141,7 @@ function pctLabel(p){
   return (r >= 0 ? '▲ +' : '▼ ') + r.toLocaleString('en-US') + '%';
 }
 function pctShort(p){
-  const r = Math.round(Math.abs(p) * 10) / 10;   // keeps 3.5%, 7.5%, 15.5%
+  const r = Math.round(Math.abs(p) * 10) / 10;   // keeps 3.5%, 7.5%, 13.2%
   return (p > 0 ? '+' : '−') + r + '%';
 }
 
@@ -421,9 +421,14 @@ addEventListener('resize', () => { if ($('game').classList.contains('on')) resiz
 const TSLA0 = 420.69;
 const LEVEL_TIME = 90;   // seconds per level (two bosses)
 const BOSS_EVERY = 35;   // boss at 35s and 70s of each level
-const BOSS_HP = 15;      // shots to take down the Space Billionaire
+const BOSS_HP = 20;      // shots to take down the Space Billionaire
+const BOSS_PUMP = 13.2;  // $RYAN % for taking him down
 const BLOCK_EVERY = 15;  // a blocker drops every 15 seconds
-const BLOCKERS = ['GOVERNMENT BAILOUT', 'SPACE LAUNCH', 'HOVERING CAR'];
+const BLOCK_HP = 50;     // shots to destroy a blocker
+const BLOCK_NUDGE = 5;   // pixels each hit knocks a blocker back up
+const BLOCKERS = ['GOVERNMENT BAILOUT', 'SPACE LAUNCH', 'HOVERING CAR', 'REDDIT POST'];
+const LEVEL_SPEEDUP = 1.05; // everything 5% faster each level
+const RUG_PULL = 0.5;       // game over: $RYAN −50%
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
 let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
 let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
@@ -459,22 +464,25 @@ function reset(){
 }
 
 function spawnBlocker(spd){
-  const kind = blockIdx % 3; blockIdx++;
+  const kind = blockIdx % BLOCKERS.length; blockIdx++;
   const label = BLOCKERS[kind];
   cx.font = 'bold 13px Arial';
-  const w = cx.measureText(label).width + 22, h = 28;
-  const k = {kind, label, w, h, t:0, gone:false, y:-40};
-  if (kind === 0){        // parachute
+  const w = cx.measureText(label).width + (kind === 3 ? 52 : 22), h = 28;
+  const k = {kind, label, w, h, t:0, gone:false, y:-40, hp:BLOCK_HP, hitT:0};
+  if (kind === 0){        // parachute, slow sway
     k.x0 = w/2 + 45 + Math.random() * Math.max(1, W - w - 90);
-    k.x = k.x0; k.vy = 65 * spd; k.y = -60;
+    k.x = k.x0; k.vy = 45 * spd; k.y = -60;
   } else if (kind === 1){ // diagonal dive from one side
     const fromLeft = Math.random() < 0.5;
     k.x = fromLeft ? w/2 : W - w/2;
-    k.vx = (fromLeft ? 1 : -1) * (150 + Math.random()*60) * spd;
-    k.vy = 300 * spd;
-  } else {                // weaving car
+    k.vx = (fromLeft ? 1 : -1) * (90 + Math.random()*40) * spd;
+    k.vy = 160 * spd;
+  } else if (kind === 2){ // weaving car
     k.x0 = W/2 + (Math.random() - 0.5) * W * 0.2;
-    k.x = k.x0; k.vy = 115 * spd;
+    k.x = k.x0; k.vy = 75 * spd;
+  } else {                // Reddit post: bobs up and down (upvote / downvote) as it drops
+    k.x0 = w/2 + 20 + Math.random() * Math.max(1, W - w - 40);
+    k.x = k.x0; k.vy = 60 * spd;
   }
   blocks.push(k);
   SFX.alert();
@@ -488,7 +496,7 @@ function start(){
   requestAnimationFrame(loop);
 }
 
-/* Level up: faster (+10%), busier (+3%), and the $RYAN price is locked in */
+/* Level up: faster (+5%), busier (+3%), and the $RYAN price is locked in */
 function levelUp(){
   level++;
   levelT = LEVEL_TIME;
@@ -508,7 +516,7 @@ function startRug(){
   stopMusic();
   SFX.hurt(); SFX.rug();
   rugBefore = ryan;
-  let after = ryan * 0.7;                     // −30%
+  let after = ryan * (1 - RUG_PULL);          // −50%
   rugSaved = false;
   if (floor !== null && after < floor){ after = floor; rugSaved = true; } // can't go below the lock
   rugPct = (after / rugBefore - 1) * 100;
@@ -634,7 +642,7 @@ function tickFx(dt){
 
 function update(dt){
   elapsed += dt; score += dt * 10 * level;
-  const spd = Math.pow(1.10, level - 1);   // 10% faster each level
+  const spd = Math.pow(LEVEL_SPEEDUP, level - 1);   // 5% faster each level
   const more = Math.pow(1.03, level - 1);  // 3% more stuff each level
   const player = {x:P.x, y:P.y, w:24, h:40};
 
@@ -690,7 +698,7 @@ function update(dt){
         if (!b.dead && B.hp > 0 && hit(b, B)){
           b.dead = true; B.hp--; B.hitT = 0.12;
           if (B.hp <= 0){
-            moveRyan(15.5, B.x, B.y);
+            moveRyan(BOSS_PUMP, B.x, B.y);
             score += 2000;
             boom(B.x, B.y, '#ffd400', 40); boom(B.x, B.y, '#18c964', 30);
             SFX.bigBoom();
@@ -779,19 +787,27 @@ function update(dt){
       k.y += k.vy*dt; k.x += k.vx*dt;
       if (k.x < k.w/2){ k.x = k.w/2; k.vx = Math.abs(k.vx); }
       if (k.x > W - k.w/2){ k.x = W - k.w/2; k.vx = -Math.abs(k.vx); }
-    } else {                      // Hovering Car: weaves back and forth
+    } else if (k.kind === 2){     // Hovering Car: weaves back and forth
       k.y += k.vy*dt;
-      k.x = k.x0 + Math.sin(k.t*3.5) * Math.min(110, W*0.3);
+      k.x = k.x0 + Math.sin(k.t*2.5) * Math.min(100, W*0.28);
+    } else {                      // Reddit Post: bobs up and down while dropping
+      k.y += (k.vy + Math.cos(k.t*3) * 110) * dt;
+      k.x = k.x0 + Math.sin(k.t*1.2) * 25;
     }
     k.x = Math.max(k.w/2, Math.min(W - k.w/2, k.x));
-    // Shooting it costs a life
+    if (k.hitT > 0) k.hitT -= dt;
+    // Shooting it knocks it back up a little; 50 hits destroys it
     for (const b of bullets){
       if (!b.dead && !k.gone && hit(b, k)){
-        b.dead = true; k.gone = true;
-        lives--; P.inv = Math.max(P.inv, 1.0); flash = 0.4;
-        boom(k.x, k.y, '#4da3ff', 26); boom(k.x, k.y, '#fff', 14);
-        texts.push({x:k.x, y:k.y, t:"DON'T SHOOT! −1 LIFE", c:'#ff3b3b', life:1.2});
-        if (lives > 0) SFX.hurt();
+        b.dead = true; k.hp--; k.hitT = 0.06;
+        k.y = Math.max(60, k.y - BLOCK_NUDGE);
+        if (k.hp <= 0){
+          k.gone = true;
+          moveRyan(10, k.x, k.y);
+          score += 1500;
+          boom(k.x, k.y, '#4da3ff', 36); boom(k.x, k.y, '#fff', 20);
+          SFX.bigBoom();
+        } else SFX.tink();
       }
     }
     // Crashing into it costs a life
@@ -802,13 +818,12 @@ function update(dt){
       texts.push({x:P.x, y:P.y - 40, t:'CRASH! −1 LIFE', c:'#ff3b3b', life:1.2});
       if (lives > 0) SFX.hurt();
     }
-    // Dodged it: small $RYAN bonus
+    // Got away: Tesla climbs
     if (!k.gone && k.y - k.h/2 > H){
       k.gone = true;
-      moveRyan(1);
-      texts.push({x:k.x, y:H - 40, t:'DODGED! $RYAN +1%', c:'#18c964', life:1.2});
-      score += 300;
-      SFX.pickup();
+      moveTsla(1);
+      texts.push({x:k.x, y:H - 40, t:'GOT AWAY! TSLA +1%', c:'#ff3b3b', life:1.2});
+      SFX.tslaUp();
     }
   }
   bullets = bullets.filter(b => !b.dead);
@@ -879,7 +894,7 @@ function drawBlocker(k){
     cx.fillStyle = Math.random() < 0.5 ? '#ffb300' : '#ff5a00';
     const dir = k.vx > 0 ? -1 : 1;
     cx.beginPath(); cx.moveTo(dir * k.w/2, -6); cx.lineTo(dir * (k.w/2 + 26 + Math.random()*12), -k.h/2 - 18); cx.lineTo(dir * k.w/2, 6); cx.fill();
-  } else {
+  } else if (k.kind === 2){
     // hover glow and little wheels
     cx.fillStyle = 'rgba(125,249,255,' + (0.3 + Math.random()*0.3) + ')';
     cx.beginPath(); cx.ellipse(0, k.h/2 + 8, k.w/2 - 6, 6, 0, 0, Math.PI*2); cx.fill();
@@ -887,12 +902,27 @@ function drawBlocker(k){
     cx.beginPath(); cx.arc(-k.w/2 + 16, k.h/2, 6, 0, Math.PI*2); cx.fill();
     cx.beginPath(); cx.arc(k.w/2 - 16, k.h/2, 6, 0, Math.PI*2); cx.fill();
   }
-  cx.fillStyle = fill;
+  cx.fillStyle = k.hitT > 0 ? '#ffffff' : fill;
   cx.fillRect(-k.w/2, -k.h/2, k.w, k.h);
   cx.lineWidth = 2; cx.strokeStyle = ink; cx.strokeRect(-k.w/2 + 2, -k.h/2 + 2, k.w - 4, k.h - 4);
   cx.fillStyle = ink; cx.font = 'bold 13px Arial';
   cx.textAlign = 'center'; cx.textBaseline = 'middle';
   cx.fillText(k.label, 0, 1);
+  if (k.kind === 3){
+    // generic up / down vote arrows on the post card
+    const ax = -k.w/2 + 14, bx2 = k.w/2 - 14;
+    cx.fillStyle = Math.cos(k.t*3) < 0 ? '#18c964' : ink;   // lights up while it's bobbing up
+    cx.beginPath(); cx.moveTo(ax, -9); cx.lineTo(ax + 8, 1); cx.lineTo(ax - 8, 1); cx.closePath(); cx.fill();
+    cx.fillRect(ax - 3, 1, 6, 7);
+    cx.fillStyle = Math.cos(k.t*3) >= 0 ? '#ff3b3b' : ink;  // lights up while it's dropping
+    cx.beginPath(); cx.moveTo(bx2, 9); cx.lineTo(bx2 + 8, -1); cx.lineTo(bx2 - 8, -1); cx.closePath(); cx.fill();
+    cx.fillRect(bx2 - 3, -8, 6, 7);
+  }
+  // health bar
+  const hbw = Math.max(60, k.w * 0.8);
+  cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(-hbw/2, k.h/2 + 5, hbw, 6);
+  cx.fillStyle = k.hp > BLOCK_HP*0.5 ? '#18c964' : k.hp > BLOCK_HP*0.2 ? '#ffd400' : '#ff3b3b';
+  cx.fillRect(-hbw/2, k.h/2 + 5, hbw * k.hp / BLOCK_HP, 6);
   cx.restore();
 }
 
