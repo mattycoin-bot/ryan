@@ -423,9 +423,9 @@ const LEVEL_TIME = 90;   // seconds per level (two bosses)
 const BOSS_EVERY = 35;   // boss at 35s and 70s of each level
 const BOSS_HP = 20;      // shots to take down the Space Billionaire
 const BOSS_PUMP = 13.2;  // $RYAN % for taking him down
-const BLOCK_EVERY = 15;  // a blocker drops every 15 seconds
-const BLOCK_HP = 50;     // shots to destroy a blocker
-const BLOCK_NUDGE = 5;   // pixels each hit knocks a blocker back up
+const BLOCK_EVERY = 30;  // a blocker drops every 30 seconds
+const BLOCK_HP = 35;     // shots to destroy a blocker
+const BLOCK_KICK = 150;  // upward bounce speed added by each hit
 const BLOCKERS = ['GOVERNMENT BAILOUT', 'SPACE LAUNCH', 'HOVERING CAR', 'REDDIT POST'];
 const LEVEL_SPEEDUP = 1.05; // everything 5% faster each level
 const RUG_PULL = 0.5;       // game over: $RYAN −50%
@@ -468,7 +468,7 @@ function spawnBlocker(spd){
   const label = BLOCKERS[kind];
   cx.font = 'bold 13px Arial';
   const w = cx.measureText(label).width + (kind === 3 ? 52 : 22), h = 28;
-  const k = {kind, label, w, h, t:0, gone:false, y:-40, hp:BLOCK_HP, hitT:0};
+  const k = {kind, label, w, h, t:0, gone:false, y:-40, hp:BLOCK_HP, hitT:0, bump:0};
   if (kind === 0){        // parachute, slow sway
     k.x0 = w/2 + 45 + Math.random() * Math.max(1, W - w - 90);
     k.x = k.x0; k.vy = 45 * spd; k.y = -60;
@@ -775,7 +775,7 @@ function update(dt){
   }
   goods = goods.filter(g => !g.got);
 
-  // Blockers: one every 15 seconds, taking turns
+  // Blockers: one every 30 seconds, taking turns
   blockT -= dt;
   if (blockT <= 0){ blockT = BLOCK_EVERY; spawnBlocker(spd); }
   for (const k of blocks){
@@ -796,11 +796,20 @@ function update(dt){
     }
     k.x = Math.max(k.w/2, Math.min(W - k.w/2, k.x));
     if (k.hitT > 0) k.hitT -= dt;
-    // Shooting it knocks it back up a little; 50 hits destroys it
+    // Bounce: hits kick it upward, then it settles back to falling
+    if (k.bump < 0){
+      k.y += k.bump * dt;
+      k.bump = Math.min(0, k.bump + 350 * dt);
+      if (k.y < 70){ k.y = 70; k.bump = Math.abs(k.bump) * 0.3; }  // bounce off the top
+    } else if (k.bump > 0){
+      k.y += k.bump * dt;
+      k.bump = Math.max(0, k.bump - 350 * dt);
+    }
+    // Shooting it bounces it back up; 35 hits destroys it
     for (const b of bullets){
       if (!b.dead && !k.gone && hit(b, k)){
         b.dead = true; k.hp--; k.hitT = 0.06;
-        k.y = Math.max(60, k.y - BLOCK_NUDGE);
+        k.bump = Math.max(-320, Math.min(k.bump, 0) - BLOCK_KICK);
         if (k.hp <= 0){
           k.gone = true;
           moveRyan(10, k.x, k.y);
@@ -821,8 +830,8 @@ function update(dt){
     // Got away: Tesla climbs
     if (!k.gone && k.y - k.h/2 > H){
       k.gone = true;
-      moveTsla(1);
-      texts.push({x:k.x, y:H - 40, t:'GOT AWAY! TSLA +1%', c:'#ff3b3b', life:1.2});
+      moveTsla(2.5);
+      texts.push({x:k.x, y:H - 40, t:'GOT AWAY! TSLA +2.5%', c:'#ff3b3b', life:1.2});
       SFX.tslaUp();
     }
   }
