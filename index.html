@@ -1,98 +1,425 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ryan's Shitcoin Pick</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ryan's Pick of the Week</title>
 <style>
-  body{margin:0;background:radial-gradient(circle,#1a1200,#000);height:100vh;overflow:hidden;font-family:sans-serif}
-  video{position:fixed;inset:0;width:100%;height:100%;background:#000;display:none;z-index:5}
-  .coin{position:fixed;top:-60px;font-size:40px;animation:fall linear infinite}
-  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-       text-align:center;padding:20px;z-index:2}
-  #tap{cursor:pointer}
-  #load{display:none;background:rgba(0,0,0,.9);z-index:4}
-  h1{font-size:34px;margin:0;color:#ffd700;text-shadow:0 0 10px #ffae00,0 0 25px #ff8c00;animation:pulse 1s infinite alternate}
-  @keyframes pulse{to{transform:scale(1.08)}}
-  .ticker{margin-top:20px;color:#0f0;font:bold 22px monospace}
-  .btn{margin-top:25px;padding:15px 30px;border-radius:40px;background:linear-gradient(#ffe066,#d4a000);
-       color:#000;font-weight:bold;font-size:22px;box-shadow:0 0 20px #ffd700}
-  .spin{font-size:70px;animation:spin 1s linear infinite}
-  @keyframes spin{to{transform:rotateY(360deg)}}
-  #title{color:#ffd700;font-size:24px;font-weight:bold;margin-top:10px}
-  #years{margin-top:15px;font:bold 24px monospace;color:#0f0;text-shadow:0 0 8px #0f0;min-height:190px}
-  #years div{animation:pop .4s}
-  @keyframes pop{from{transform:scale(1.6);opacity:0}}
-  #msg{color:#fff;font-size:22px;margin-top:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:block}
+
+/* Ticker banner */
+.ticker{position:fixed;top:0;left:0;right:0;height:44px;background:#c00;display:flex;align-items:center;overflow:hidden;z-index:10;border-bottom:3px solid #ffd400}
+.tag{background:#ffd400;color:#000;font-weight:900;padding:0 14px;height:100%;display:flex;align-items:center;white-space:nowrap;z-index:2;font-size:15px}
+.track{display:flex;white-space:nowrap;animation:scroll 30s linear infinite}
+.track span{padding-right:60px;font-weight:700;font-size:16px}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Tap page */
+#tap{background:radial-gradient(circle,#151515 0%,#000 70%);cursor:pointer}
+#tap .msg{position:absolute;top:44px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:clamp(26px,7vw,56px);font-weight:900;line-height:1.2}
+#tap .msg small{display:block;font-size:.4em;font-weight:400;color:#aaa;margin-top:18px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+
+/* Video */
+video{width:100%;height:100%;object-fit:contain;background:#000}
+#playBtn{position:fixed;left:50%;bottom:8%;transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;transition:all .5s;background:#18c964;color:#000;font-weight:900;font-size:clamp(22px,6vw,40px);padding:18px 34px;border-radius:14px;border:4px solid #fff;text-decoration:none;box-shadow:0 0 30px #18c964;white-space:nowrap;z-index:20}
+#playBtn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 60px #18c964}}
+
+/* Game */
+#game{background:#05070d}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.78);padding:24px;gap:16px;z-index:4}
+.overlay.hide{display:none}
+.overlay h1{font-size:clamp(28px,8vw,54px);color:#18c964}
+.overlay p{color:#ccc;max-width:440px;line-height:1.45}
+.btn{background:#18c964;color:#000;border:0;font-weight:900;font-size:22px;padding:14px 30px;border-radius:12px;cursor:pointer}
+.btn.alt{background:#333;color:#fff;font-size:15px;padding:9px 16px}
+#backBtn{position:absolute;top:10px;right:10px;z-index:5}
+
+/* Ryan coin slot */
+.slot{width:90px;height:14px;background:#111;border:3px solid #555;border-radius:4px;position:relative;margin-top:70px}
+.coin{position:absolute;left:50%;top:-70px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:3px solid #7a5200;color:#5a3a00;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #f5b40088}
+.coin.drop{animation:drop .7s ease-in forwards}
+@keyframes drop{60%{transform:translateY(55px)}100%{transform:translateY(70px) scaleX(.15);opacity:0}}
+.credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
+#startBtn{display:none}
 </style>
 </head>
 <body>
-  <div id="ticker" style="position:fixed;top:0;left:0;width:100%;background:#111;color:#0f0;font:14px monospace;padding:4px 0;overflow:hidden;white-space:nowrap;z-index:999">
-  <span id="tickerText" style="display:inline-block;padding-left:100%;animation:scroll 25s linear infinite"></span>
+
+<!-- TAP PAGE -->
+<div id="tap" class="screen on">
+  <div class="ticker">
+    <div class="tag">LIVE ●</div>
+    <div class="track" id="track"></div>
+  </div>
+  <div class="msg">
+    Click to view Ryan's shitcoin pick of the week
+    <small>tap anywhere</small>
+  </div>
 </div>
-<style>@keyframes scroll{to{transform:translateX(-100%)}} body{padding-top:28px}</style>
+
+<!-- VIDEO -->
+<div id="vidScreen" class="screen">
+  <video id="vid" src="videomp4-001.mp4" loop playsinline preload="auto"></video>
+  <a href="#" id="playBtn">🎮 Play the game</a>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <canvas id="cv"></canvas>
+  <button class="btn alt" id="backBtn">✕ Back to video</button>
+  <div class="overlay" id="ov">
+    <h1 id="ovTitle">TSLA TO THE MOON 🚀</h1>
+    <p id="ovText">Shoot the red candles and the FUD before they tank the price. Grab the green candles to pump it.<br><br>Phone: drag your finger. Computer: arrow keys or WASD. Your rocket fires on its own.</p>
+    <div class="slot"><div class="coin" id="coin">R</div></div>
+    <div class="credit" id="credit">CREDIT 0</div>
+    <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
+    <button class="btn" id="startBtn">START</button>
+  </div>
+</div>
+
 <script>
-  const now = new Date(), start = new Date(now);
-  start.setDate(now.getDate() - now.getDay());
-  const end = new Date(start); end.setDate(start.getDate() + 6);
-  const f = d => d.toLocaleDateString('en-US', {month:'short', day:'numeric'});
-  const coins = ['RYANCOIN ▲ 420%', 'MOONDOGE ▼ 98%', 'RUGPULL ▲ 1337%', 'HODLR ▼ 69%'];
-  document.getElementById('tickerText').textContent =
-    `📈 BREAKING: Pick of the Week for ${f(start)} – ${f(end)}, ${end.getFullYear()}  •  ` + coins.join('  •  ');
-</script>
-<div id="tap" class="screen">
-  <h1>🚀 Ryan's Shitcoin Pick of the Week 🚀</h1>
-  <div class="ticker">RYANCOIN ▲ +42,069% 📈</div>
-  <div class="btn">💰 Click to view 💰</div>
-</div>
-<div id="load" class="screen">
-  <div class="spin">🪙</div>
-  <div id="title">RYANCOIN PRICE HISTORY</div>
-  <div id="years"></div>
-  <div id="msg">Loading...</div>
-</div>
-<video id="v" loop playsinline preload="none"></video>
-<script>
-  var e=['🪙','💰','🚀','🐕','💎','🌕','💸'];
-  for(var i=0;i<30;i++){var c=document.createElement('div');c.className='coin';
-    c.textContent=e[i%e.length];c.style.left=Math.random()*100+'vw';
-    c.style.animationDuration=(3+Math.random()*5)+'s';c.style.animationDelay=(-Math.random()*8)+'s';
-    document.body.appendChild(c);}
-  var v=document.getElementById('v'),ready=false,started=false,timers=[],minDone=false,shown=false;
-  v.addEventListener('canplay',function(){ready=true;go();});
-  function go(){
-    if(shown||!started||!ready||!minDone)return;
-    shown=true;
-    timers.forEach(clearInterval);
-    document.getElementById('load').style.display='none';
-    v.style.display='block';v.currentTime=0;v.muted=false;
-    var p=v.play();
-    if(p&&p.catch)p.catch(function(){v.controls=true;});
+const $ = id => document.getElementById(id);
+
+/* ---------- Ticker with the viewer's current week ---------- */
+function weekLabel(){
+  const d = new Date();
+  const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const f = x => x.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+  return 'WEEK OF ' + f(mon) + ' – ' + f(sun) + ', ' + sun.getFullYear();
+}
+const items = [
+  "BREAKING: RYAN'S SHITCOIN PICK — " + weekLabel(),
+  "$RYAN ▲ +4,200%",
+  "ANALYSTS: \"TRUST ME BRO\"",
+  "$HODL ▲ +69%",
+  "$RUG ▼ -99.9%",
+  "TO THE MOON 🚀",
+  "NOT FINANCIAL ADVICE"
+];
+const spans = items.map(s => '<span>' + s + '</span>').join('');
+$('track').innerHTML = spans + spans;
+
+/* ---------- Screens ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+}
+
+const vid = $('vid');
+let btnTimer = null;
+
+$('tap').addEventListener('click', () => {
+  show('vidScreen');
+  vid.play().catch(()=>{});
+});
+
+vid.addEventListener('playing', () => {
+  if (!btnTimer) btnTimer = setTimeout(() => $('playBtn').classList.add('show'), 5000);
+});
+
+$('playBtn').addEventListener('click', e => {
+  e.preventDefault();
+  vid.pause();
+  show('game');
+  resize();
+  drawIdle();
+  needCoin();
+  $('ov').classList.remove('hide');
+});
+
+$('backBtn').addEventListener('click', () => {
+  running = false;
+  show('vidScreen');
+  vid.play().catch(()=>{});
+});
+
+$('startBtn').addEventListener('click', start);
+
+/* ---------- Ryan coin ---------- */
+function clink(){
+  try{
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [988, 1319].forEach((f, i) => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i*0.08;
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + 0.3);
+    });
+  }catch(e){}
+}
+function needCoin(){
+  const c = $('coin');
+  c.classList.remove('drop'); void c.offsetWidth;
+  $('credit').textContent = 'CREDIT 0';
+  $('coinBtn').style.display = 'inline-block';
+  $('startBtn').style.display = 'none';
+}
+$('coinBtn').addEventListener('click', () => {
+  $('coinBtn').style.display = 'none';
+  $('coin').classList.add('drop');
+  setTimeout(() => {
+    clink();
+    $('credit').textContent = 'CREDIT 1';
+    $('startBtn').style.display = 'inline-block';
+  }, 700);
+});
+
+/* ---------- Game ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0;
+function resize(){
+  const r = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * r; cv.height = H * r;
+  cx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', () => { if ($('game').classList.contains('on')) resize(); });
+
+const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
+let P, bullets, foes, goods, parts, stars, hist;
+let price, lastPrice, lives, score, spawnT, goodT, fireT, histT, elapsed, flash;
+let running = false, last = 0;
+let best = 0; try { best = +localStorage.getItem('tslaBest') || 0; } catch(e) {}
+
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+let pointer = null;
+cv.addEventListener('pointerdown', e => { pointer = {x:e.clientX, y:e.clientY}; });
+cv.addEventListener('pointermove', e => { if (pointer) pointer = {x:e.clientX, y:e.clientY}; });
+addEventListener('pointerup', () => { pointer = null; });
+addEventListener('pointercancel', () => { pointer = null; });
+
+function reset(){
+  P = {x:W/2, y:H-90, inv:0};
+  bullets = []; foes = []; goods = []; parts = []; hist = [100];
+  stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
+  price = 100; lastPrice = 100; lives = 3; score = 0;
+  spawnT = 0.5; goodT = 4; fireT = 0; histT = 0; elapsed = 0; flash = 0;
+}
+
+function start(){
+  resize(); reset();
+  $('ov').classList.add('hide');
+  running = true; last = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function gameOver(){
+  running = false;
+  const s = Math.floor(score);
+  if (s > best) { best = s; try { localStorage.setItem('tslaBest', best); } catch(e) {} }
+  $('ovTitle').textContent = price <= 0 ? 'MARGIN CALLED 📉' : 'RUGGED 💥';
+  $('ovText').innerHTML = 'Final TSLA price: $' + Math.max(price,0).toFixed(2) +
+    '<br>Score: ' + s.toLocaleString() + '<br>Best: ' + best.toLocaleString();
+  $('startBtn').textContent = 'BUY THE DIP (PLAY AGAIN)';
+  needCoin();
+  $('ov').classList.remove('hide');
+}
+
+function boom(x, y, c, n){
+  for (let i = 0; i < n; i++){
+    const a = Math.random()*Math.PI*2, v = 60 + Math.random()*220;
+    parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0.6, c});
   }
-  function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-  document.getElementById('tap').onclick=function(){
-    this.style.display='none';
-    document.getElementById('load').style.display='flex';
-    v.src='videomp4-001.mp4';v.muted=true;
-    var p=v.play();
-    if(p&&p.then)p.then(function(){if(!shown)v.pause();}).catch(function(){});
-    var thisYear=new Date().getFullYear();
-    var year=thisYear-4,price=0.01,box=document.getElementById('years');
-    function addYear(){
-      var label=year>thisYear?year+' (projected)':year;
-      var d=document.createElement('div');d.textContent=label+'  '+money(price)+' ▲';
-      box.appendChild(d);
-      while(box.children.length>5)box.removeChild(box.firstChild);
-      year++;price*=(8+Math.random()*12);
+}
+
+const hit = (a, b) => Math.abs(a.x-b.x) < (a.w+b.w)/2 && Math.abs(a.y-b.y) < (a.h+b.h)/2;
+
+function loop(now){
+  if (!running) return;
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  update(dt);
+  if (running) draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt){
+  elapsed += dt; score += dt * 10;
+  const lvl = Math.min(elapsed / 60, 1);
+
+  // Move player
+  const sp = 430;
+  if (keys['arrowleft'] || keys['a']) P.x -= sp*dt;
+  if (keys['arrowright'] || keys['d']) P.x += sp*dt;
+  if (keys['arrowup'] || keys['w']) P.y -= sp*dt;
+  if (keys['arrowdown'] || keys['s']) P.y += sp*dt;
+  if (pointer){
+    const tx = pointer.x, ty = pointer.y - 70;
+    P.x += (tx - P.x) * Math.min(1, dt*12);
+    P.y += (ty - P.y) * Math.min(1, dt*12);
+  }
+  P.x = Math.max(20, Math.min(W-20, P.x));
+  P.y = Math.max(H*0.35, Math.min(H-40, P.y));
+  if (P.inv > 0) P.inv -= dt;
+
+  // Auto fire
+  fireT -= dt;
+  if (fireT <= 0){ fireT = 0.15; bullets.push({x:P.x, y:P.y-28, w:4, h:14}); }
+  bullets.forEach(b => b.y -= 680*dt);
+  bullets = bullets.filter(b => b.y > -20);
+
+  // Spawn enemies
+  spawnT -= dt;
+  if (spawnT <= 0){
+    spawnT = 0.9 - lvl*0.6 + Math.random()*0.3;
+    if (Math.random() < 0.25 + lvl*0.15){
+      const t = FUD[Math.random()*FUD.length | 0];
+      cx.font = 'bold 15px Arial';
+      const w = cx.measureText(t).width + 20;
+      foes.push({k:'fud', t, x:w/2 + Math.random()*(W-w), y:-20, w, h:28,
+        vy:90 + Math.random()*60 + lvl*120, vx:(Math.random()-0.5)*90, hp:2});
+    } else {
+      const h = 30 + Math.random()*40;
+      foes.push({k:'candle', x:20 + Math.random()*(W-40), y:-h, w:18, h,
+        vy:110 + Math.random()*80 + lvl*160, vx:0, hp:1});
     }
-    addYear();
-    timers.push(setInterval(addYear,1000));
-    var msgs=['Loading...','Waiting...','Waiting...','Optimizing...','Loading...','To the moon... 🚀'],m=0;
-    timers.push(setInterval(function(){m=(m+1)%msgs.length;
-      document.getElementById('msg').textContent=msgs[m];},1100));
-    setTimeout(function(){minDone=true;go();},5000);
-    started=true;go();
-  };
+  }
+
+  // Spawn green candles
+  goodT -= dt;
+  if (goodT <= 0){
+    goodT = 5 + Math.random()*5;
+    goods.push({x:20 + Math.random()*(W-40), y:-40, w:18, h:40});
+  }
+
+  // Enemies
+  for (const f of foes){
+    f.y += f.vy*dt; f.x += f.vx*dt;
+    if (f.x < f.w/2 || f.x > W - f.w/2) f.vx *= -1;
+    for (const b of bullets){
+      if (!b.dead && f.hp > 0 && hit(b, f)){
+        b.dead = true; f.hp--;
+        if (f.hp <= 0){
+          price += f.k === 'fud' ? 5 : 2;
+          score += f.k === 'fud' ? 250 : 100;
+          boom(f.x, f.y, f.k === 'fud' ? '#ffd400' : '#ff3b3b', 14);
+        }
+      }
+    }
+    if (f.hp > 0 && P.inv <= 0 && hit(f, {x:P.x, y:P.y, w:24, h:40})){
+      f.hp = 0; lives--; P.inv = 1.5; flash = 0.3;
+      boom(P.x, P.y, '#fff', 24);
+    }
+    if (f.hp > 0 && f.y - f.h/2 > H){
+      f.hp = 0; price -= f.k === 'fud' ? 8 : 4; flash = 0.15;
+    }
+  }
+  foes = foes.filter(f => f.hp > 0);
+  bullets = bullets.filter(b => !b.dead);
+
+  // Green candles
+  for (const g of goods){
+    g.y += 130*dt;
+    if (!g.got && hit(g, {x:P.x, y:P.y, w:28, h:44})){
+      g.got = true; price += 15; score += 500; boom(g.x, g.y, '#18c964', 18);
+    }
+  }
+  goods = goods.filter(g => !g.got && g.y < H + 50);
+
+  // Particles
+  parts.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; });
+  parts = parts.filter(p => p.life > 0);
+
+  // Stars
+  stars.forEach(s => { s.y += s.s*40*dt; if (s.y > H) { s.y = 0; s.x = Math.random()*W; } });
+
+  // Price history for the background chart
+  histT -= dt;
+  if (histT <= 0){ histT = 0.25; lastPrice = hist[hist.length-1]; hist.push(price); if (hist.length > 80) hist.shift(); }
+
+  if (flash > 0) flash -= dt;
+  if (lives <= 0 || price <= 0) gameOver();
+}
+
+function drawShip(x, y){
+  cx.save(); cx.translate(x, y);
+  cx.fillStyle = Math.random() < 0.5 ? '#ffb300' : '#ff5a00';
+  cx.beginPath(); cx.moveTo(-7,18); cx.lineTo(0, 30 + Math.random()*10); cx.lineTo(7,18); cx.fill();
+  cx.fillStyle = '#c00';
+  cx.beginPath(); cx.moveTo(-10,6); cx.lineTo(-18,22); cx.lineTo(-8,18); cx.fill();
+  cx.beginPath(); cx.moveTo(10,6); cx.lineTo(18,22); cx.lineTo(8,18); cx.fill();
+  cx.fillStyle = '#e8e8e8';
+  cx.beginPath(); cx.moveTo(0,-26); cx.quadraticCurveTo(12,-8,10,18); cx.lineTo(-10,18); cx.quadraticCurveTo(-12,-8,0,-26); cx.fill();
+  cx.fillStyle = '#3af';
+  cx.beginPath(); cx.arc(0,-4,5,0,Math.PI*2); cx.fill();
+  cx.restore();
+}
+
+function drawCandle(x, y, w, h, col){
+  cx.fillStyle = col;
+  cx.fillRect(x-1, y-h/2-10, 2, h+20);
+  cx.fillRect(x-w/2, y-h/2, w, h);
+}
+
+function drawBg(){
+  cx.fillStyle = '#05070d'; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = '#ffffff55';
+  stars.forEach(s => cx.fillRect(s.x, s.y, s.s, s.s));
+}
+
+function drawIdle(){
+  stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
+  drawBg();
+}
+
+function draw(){
+  drawBg();
+
+  // Faint price chart in the background
+  if (hist.length > 1){
+    const mx = Math.max(...hist), mn = Math.min(...hist), rng = Math.max(mx - mn, 1);
+    cx.strokeStyle = price >= hist[0] ? '#18c96433' : '#ff3b3b33';
+    cx.lineWidth = 3; cx.beginPath();
+    hist.forEach((v, i) => {
+      const x = i / 79 * W, y = H*0.65 - (v - mn) / rng * H*0.4;
+      i ? cx.lineTo(x, y) : cx.moveTo(x, y);
+    });
+    cx.stroke();
+  }
+
+  goods.forEach(g => drawCandle(g.x, g.y, g.w, g.h, '#18c964'));
+
+  foes.forEach(f => {
+    if (f.k === 'candle') drawCandle(f.x, f.y, f.w, f.h, '#ff3b3b');
+    else {
+      cx.fillStyle = '#ffd400';
+      cx.fillRect(f.x - f.w/2, f.y - f.h/2, f.w, f.h);
+      cx.fillStyle = '#000'; cx.font = 'bold 15px Arial';
+      cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText(f.t, f.x, f.y + 1);
+    }
+  });
+
+  cx.fillStyle = '#7df9ff';
+  bullets.forEach(b => cx.fillRect(b.x - 2, b.y - 7, 4, 14));
+
+  if (!(P.inv > 0 && Math.floor(P.inv * 10) % 2)) drawShip(P.x, P.y);
+
+  parts.forEach(p => { cx.globalAlpha = p.life / 0.6; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, 3, 3); });
+  cx.globalAlpha = 1;
+
+  if (flash > 0){ cx.fillStyle = 'rgba(255,0,0,' + flash + ')'; cx.fillRect(0, 0, W, H); }
+
+  // HUD
+  const up = price >= lastPrice;
+  cx.textAlign = 'left'; cx.textBaseline = 'top';
+  cx.font = 'bold 24px Arial'; cx.fillStyle = up ? '#18c964' : '#ff3b3b';
+  cx.fillText('TSLA $' + price.toFixed(2) + (up ? ' ▲' : ' ▼'), 12, 12);
+  cx.font = 'bold 16px Arial'; cx.fillStyle = '#fff';
+  cx.fillText('Score ' + Math.floor(score).toLocaleString(), 12, 42);
+  cx.fillText('🚀'.repeat(Math.max(lives, 0)), 12, 64);
+}
 </script>
 </body>
 </html>
