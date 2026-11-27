@@ -93,15 +93,14 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
       <h1 id="ovTitle">PUMP $RYAN 🚀</h1>
       <p id="ovText">🎯 <b>YOUR MISSION: BANKRUPT TESLA.</b><br>Shoot TSLA all the way down to <b>$0.00</b> to win, and pump $RYAN on the way.</p>
       <ul class="rules" id="rules">
-        <li>🏆 <b>Bankrupt Tesla to WIN.</b> Get TSLA to $0.00.</li>
-        <li>🟥 <b>Shoot red candles:</b> TSLA −2%. Let one past: TSLA +3%.</li>
-        <li>🟩 <b>Fly into green candles</b> (don't shoot them): $RYAN +5%. Miss one: $RYAN −10%.</li>
-        <li>🟨 <b>FUD boxes take 3 shots:</b> $RYAN +2%. Let one past: $RYAN −3%.</li>
-        <li>🤑 <b>Space Billionaire</b> every 35 sec. 10 shots: $RYAN +30%. Don't get distracted!</li>
-        <li>💥 Red candles and FUD boxes cost a life if they hit you. 3 lives.</li>
-        <li>🔒 <b>Survive 90 sec to level up.</b> Your $RYAN price gets locked in. Each level is faster and busier.</li>
-        <li>🧶 <b>Game over = RUG PULL:</b> $RYAN −30%, but it can't drop below your last locked price.</li>
-        <li>🎮 Phone: drag your finger. Computer: arrow keys or WASD. You fire on your own.</li>
+        <li>🟥 <b>Shoot red candles</b> to sink TSLA. Miss one and it climbs.</li>
+        <li>🟩 <b>Fly into green candles</b> to pump $RYAN. Don't shoot them or miss them.</li>
+        <li>🟨 <b>FUD boxes</b> take 3 shots. Blast them to pump $RYAN.</li>
+        <li>🚨 <b>Flashing blockers: DON'T shoot or touch them!</b> Dodge the parachuting Government Bailout, the diving Space Launch and the weaving Hovering Car for a $RYAN bonus.</li>
+        <li>🤑 <b>Space Billionaire:</b> big $RYAN pump if you take him down. Don't get distracted!</li>
+        <li>💥 3 lives. Survive to level up and 🔒 lock in your $RYAN price.</li>
+        <li>🧶 Lose all lives = <b>RUG PULL.</b></li>
+        <li>🎮 Drag your finger, or use arrow keys / WASD. You fire on your own.</li>
       </ul>
       <div class="rprice" id="rprice"></div>
       <div class="slot"><div class="coin" id="coin">R</div></div>
@@ -142,7 +141,7 @@ function pctLabel(p){
   return (r >= 0 ? '▲ +' : '▼ ') + r.toLocaleString('en-US') + '%';
 }
 function pctShort(p){
-  const r = Math.round(Math.abs(p));
+  const r = Math.round(Math.abs(p) * 10) / 10;   // keeps 3.5%, 7.5%, 15.5%
   return (p > 0 ? '+' : '−') + r + '%';
 }
 
@@ -281,6 +280,7 @@ const SFX = {
     const t = tNow();
     for (let i = 0; i < 4; i++){ tone(600, t + i*0.25, 0.12, 'square', 0.06, 900); tone(900, t + i*0.25 + 0.12, 0.12, 'square', 0.06, 600); }
   },
+  alert(){ const t = tNow(); tone(1046, t, 0.07, 'square', 0.06); tone(784, t + 0.09, 0.07, 'square', 0.06); tone(1046, t + 0.18, 0.07, 'square', 0.06); },
   levelUp(){
     const t = tNow();
     [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, t + i*0.08, 0.14, 'square', 0.09));
@@ -421,11 +421,14 @@ addEventListener('resize', () => { if ($('game').classList.contains('on')) resiz
 const TSLA0 = 420.69;
 const LEVEL_TIME = 90;   // seconds per level (two bosses)
 const BOSS_EVERY = 35;   // boss at 35s and 70s of each level
-const BOSS_HP = 10;      // shots to take down the Space Billionaire
+const BOSS_HP = 15;      // shots to take down the Space Billionaire
+const BLOCK_EVERY = 15;  // a blocker drops every 15 seconds
+const BLOCKERS = ['GOVERNMENT BAILOUT', 'SPACE LAUNCH', 'HOVERING CAR'];
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
 let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
 let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
 let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0;
+let blocks = [], blockT = BLOCK_EVERY, blockIdx = 0;
 let rugging = false, rugAge = 0, rugPct = 0, rugBefore = 0, rugSaved = false, shipX = 0, shipY = 0;
 let running = false, last = 0;
 let best = 0; try { best = +localStorage.getItem('tslaBest') || 0; } catch(e) {}
@@ -451,7 +454,30 @@ function reset(){
   level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0;
   rugging = false; rugAge = 0;
   missionT = 3.5;
+  blocks = []; blockT = BLOCK_EVERY; blockIdx = 0;
   STEP = 60 / 150 / 4;
+}
+
+function spawnBlocker(spd){
+  const kind = blockIdx % 3; blockIdx++;
+  const label = BLOCKERS[kind];
+  cx.font = 'bold 13px Arial';
+  const w = cx.measureText(label).width + 22, h = 28;
+  const k = {kind, label, w, h, t:0, gone:false, y:-40};
+  if (kind === 0){        // parachute
+    k.x0 = w/2 + 45 + Math.random() * Math.max(1, W - w - 90);
+    k.x = k.x0; k.vy = 65 * spd; k.y = -60;
+  } else if (kind === 1){ // diagonal dive from one side
+    const fromLeft = Math.random() < 0.5;
+    k.x = fromLeft ? w/2 : W - w/2;
+    k.vx = (fromLeft ? 1 : -1) * (150 + Math.random()*60) * spd;
+    k.vy = 300 * spd;
+  } else {                // weaving car
+    k.x0 = W/2 + (Math.random() - 0.5) * W * 0.2;
+    k.x = k.x0; k.vy = 115 * spd;
+  }
+  blocks.push(k);
+  SFX.alert();
 }
 
 function start(){
@@ -664,7 +690,7 @@ function update(dt){
         if (!b.dead && B.hp > 0 && hit(b, B)){
           b.dead = true; B.hp--; B.hitT = 0.12;
           if (B.hp <= 0){
-            moveRyan(30, B.x, B.y);
+            moveRyan(15.5, B.x, B.y);
             score += 2000;
             boom(B.x, B.y, '#ffd400', 40); boom(B.x, B.y, '#18c964', 30);
             SFX.bigBoom();
@@ -733,13 +759,60 @@ function update(dt){
   for (const g of goods){
     g.y += g.vy*dt;
     if (!g.got && hit(g, {x:P.x, y:P.y, w:28, h:44})){
-      g.got = true; moveRyan(5, g.x, g.y); score += 500;
+      g.got = true; moveRyan(3.5, g.x, g.y); score += 500;
       boom(g.x, g.y, '#18c964', 18); SFX.pickup();
     } else if (!g.got && g.y - g.h/2 > H){
-      g.got = true; moveRyan(-10); SFX.bad();
+      g.got = true; moveRyan(-7.5); SFX.bad();
     }
   }
   goods = goods.filter(g => !g.got);
+
+  // Blockers: one every 15 seconds, taking turns
+  blockT -= dt;
+  if (blockT <= 0){ blockT = BLOCK_EVERY; spawnBlocker(spd); }
+  for (const k of blocks){
+    k.t += dt;
+    if (k.kind === 0){            // Government Bailout: slow parachute, swaying
+      k.y += k.vy*dt;
+      k.x = k.x0 + Math.sin(k.t*2) * 45;
+    } else if (k.kind === 1){     // Space Launch: fast diagonal dive
+      k.y += k.vy*dt; k.x += k.vx*dt;
+      if (k.x < k.w/2){ k.x = k.w/2; k.vx = Math.abs(k.vx); }
+      if (k.x > W - k.w/2){ k.x = W - k.w/2; k.vx = -Math.abs(k.vx); }
+    } else {                      // Hovering Car: weaves back and forth
+      k.y += k.vy*dt;
+      k.x = k.x0 + Math.sin(k.t*3.5) * Math.min(110, W*0.3);
+    }
+    k.x = Math.max(k.w/2, Math.min(W - k.w/2, k.x));
+    // Shooting it costs a life
+    for (const b of bullets){
+      if (!b.dead && !k.gone && hit(b, k)){
+        b.dead = true; k.gone = true;
+        lives--; P.inv = Math.max(P.inv, 1.0); flash = 0.4;
+        boom(k.x, k.y, '#4da3ff', 26); boom(k.x, k.y, '#fff', 14);
+        texts.push({x:k.x, y:k.y, t:"DON'T SHOOT! −1 LIFE", c:'#ff3b3b', life:1.2});
+        if (lives > 0) SFX.hurt();
+      }
+    }
+    // Crashing into it costs a life
+    if (!k.gone && P.inv <= 0 && hit(k, player)){
+      k.gone = true;
+      lives--; P.inv = 1.5; flash = 0.4;
+      boom(P.x, P.y, '#4da3ff', 26);
+      texts.push({x:P.x, y:P.y - 40, t:'CRASH! −1 LIFE', c:'#ff3b3b', life:1.2});
+      if (lives > 0) SFX.hurt();
+    }
+    // Dodged it: small $RYAN bonus
+    if (!k.gone && k.y - k.h/2 > H){
+      k.gone = true;
+      moveRyan(1);
+      texts.push({x:k.x, y:H - 40, t:'DODGED! $RYAN +1%', c:'#18c964', life:1.2});
+      score += 300;
+      SFX.pickup();
+    }
+  }
+  bullets = bullets.filter(b => !b.dead);
+  blocks = blocks.filter(k => !k.gone);
 
   tickFx(dt);
 
@@ -788,6 +861,39 @@ function drawBoss(B){
   const bw = 70;
   cx.fillStyle = '#300'; cx.fillRect(B.x - bw/2, B.y - 48, bw, 7);
   cx.fillStyle = '#ffd400'; cx.fillRect(B.x - bw/2, B.y - 48, bw * B.hp / BOSS_HP, 7);
+}
+
+/* Flashing blue-and-white blockers */
+function drawBlocker(k){
+  const on = Math.floor(k.t * 7) % 2 === 0;
+  const fill = on ? '#1e6bff' : '#ffffff', ink = on ? '#ffffff' : '#1e6bff';
+  cx.save(); cx.translate(k.x, k.y);
+  if (k.kind === 0){
+    // parachute canopy and strings
+    cx.fillStyle = on ? '#ffffff' : '#1e6bff';
+    cx.beginPath(); cx.arc(0, -k.h/2 - 22, 30, Math.PI, 0); cx.fill();
+    cx.strokeStyle = '#ccc'; cx.lineWidth = 1;
+    [-28, -10, 10, 28].forEach(sx => { cx.beginPath(); cx.moveTo(sx, -k.h/2 - 22); cx.lineTo(sx*0.5, -k.h/2); cx.stroke(); });
+  } else if (k.kind === 1){
+    // rocket flame trail behind the dive
+    cx.fillStyle = Math.random() < 0.5 ? '#ffb300' : '#ff5a00';
+    const dir = k.vx > 0 ? -1 : 1;
+    cx.beginPath(); cx.moveTo(dir * k.w/2, -6); cx.lineTo(dir * (k.w/2 + 26 + Math.random()*12), -k.h/2 - 18); cx.lineTo(dir * k.w/2, 6); cx.fill();
+  } else {
+    // hover glow and little wheels
+    cx.fillStyle = 'rgba(125,249,255,' + (0.3 + Math.random()*0.3) + ')';
+    cx.beginPath(); cx.ellipse(0, k.h/2 + 8, k.w/2 - 6, 6, 0, 0, Math.PI*2); cx.fill();
+    cx.fillStyle = '#222';
+    cx.beginPath(); cx.arc(-k.w/2 + 16, k.h/2, 6, 0, Math.PI*2); cx.fill();
+    cx.beginPath(); cx.arc(k.w/2 - 16, k.h/2, 6, 0, Math.PI*2); cx.fill();
+  }
+  cx.fillStyle = fill;
+  cx.fillRect(-k.w/2, -k.h/2, k.w, k.h);
+  cx.lineWidth = 2; cx.strokeStyle = ink; cx.strokeRect(-k.w/2 + 2, -k.h/2 + 2, k.w - 4, k.h - 4);
+  cx.fillStyle = ink; cx.font = 'bold 13px Arial';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(k.label, 0, 1);
+  cx.restore();
 }
 
 function drawCandle(x, y, w, h, col){
@@ -882,6 +988,8 @@ function draw(){
   });
 
   if (boss) drawBoss(boss);
+
+  blocks.forEach(drawBlocker);
 
   cx.fillStyle = '#7df9ff';
   bullets.forEach(b => cx.fillRect(b.x - 2, b.y - 7, 4, 14));
