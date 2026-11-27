@@ -35,7 +35,7 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 /* Game */
 #game{background:#05070d}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.overlay{position:absolute;inset:0;display:flex;background:rgba(0,0,0,.82);padding:20px;z-index:4;overflow-y:auto}
+.overlay{position:absolute;inset:0;display:flex;background:rgba(0,0,0,.82);padding:20px 20px 64px;z-index:4;overflow-y:auto}
 .overlay.hide{display:none}
 .ovin{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 .overlay h1{font-size:clamp(28px,8vw,54px);color:#18c964}
@@ -54,6 +54,9 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 @keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
 .credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
 #startBtn{display:none}
+.mission{display:none;background:#c00;border:3px solid #ffd400;border-radius:12px;padding:10px 18px;font-weight:900;font-size:20px;color:#fff;animation:pulse2 1s infinite}
+.mission small{font-size:14px;color:#ffd400}
+@keyframes pulse2{50%{transform:scale(1.05)}}
 .rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
 </style>
 </head>
@@ -88,19 +91,23 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
   <div class="overlay" id="ov">
     <div class="ovin">
       <h1 id="ovTitle">PUMP $RYAN 🚀</h1>
-      <p id="ovText">Ryan's coin is racing Tesla. Pump $RYAN, dump TSLA.</p>
+      <p id="ovText">🎯 <b>YOUR MISSION: BANKRUPT TESLA.</b><br>Shoot TSLA all the way down to <b>$0.00</b> to win, and pump $RYAN on the way.</p>
       <ul class="rules" id="rules">
-        <li>🟥 <b>Shoot red candles:</b> TSLA −10%. Let one past: TSLA +10%.</li>
-        <li>🟩 <b>Fly into green candles</b> (don't shoot them): $RYAN +10%. Miss one: $RYAN −10%.</li>
-        <li>🟨 <b>FUD boxes take 3 shots:</b> $RYAN +10%. Let one past: $RYAN −10%.</li>
-        <li>🤑 <b>Space Billionaire</b> every 35 sec. 5 shots: $RYAN +30%. Don't get distracted!</li>
+        <li>🏆 <b>Bankrupt Tesla to WIN.</b> Get TSLA to $0.00.</li>
+        <li>🟥 <b>Shoot red candles:</b> TSLA −2%. Let one past: TSLA +3%.</li>
+        <li>🟩 <b>Fly into green candles</b> (don't shoot them): $RYAN +5%. Miss one: $RYAN −10%.</li>
+        <li>🟨 <b>FUD boxes take 3 shots:</b> $RYAN +2%. Let one past: $RYAN −3%.</li>
+        <li>🤑 <b>Space Billionaire</b> every 35 sec. 10 shots: $RYAN +30%. Don't get distracted!</li>
         <li>💥 Red candles and FUD boxes cost a life if they hit you. 3 lives.</li>
+        <li>🔒 <b>Survive 90 sec to level up.</b> Your $RYAN price gets locked in. Each level is faster and busier.</li>
+        <li>🧶 <b>Game over = RUG PULL:</b> $RYAN −30%, but it can't drop below your last locked price.</li>
         <li>🎮 Phone: drag your finger. Computer: arrow keys or WASD. You fire on your own.</li>
       </ul>
       <div class="rprice" id="rprice"></div>
       <div class="slot"><div class="coin" id="coin">R</div></div>
       <div class="credit" id="credit">CREDIT 0</div>
       <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
+      <div class="mission" id="mission">🎯 MISSION: BANKRUPT TESLA<br><small>Get TSLA to $0.00 to WIN</small></div>
       <button class="btn" id="startBtn">START</button>
     </div>
   </div>
@@ -118,6 +125,13 @@ try {
   if (p !== null) lastPct = +p;
 } catch(e) {}
 
+function saveRyan(price, pct){
+  try {
+    localStorage.setItem('ryanPrice2', price);
+    if (pct !== undefined) localStorage.setItem('ryanLastPct', pct);
+  } catch(e) {}
+}
+
 function fmtR(p){
   if (p < 0.01) return p.toFixed(6);
   if (p < 1) return p.toFixed(4);
@@ -126,6 +140,10 @@ function fmtR(p){
 function pctLabel(p){
   const r = Math.round(p);
   return (r >= 0 ? '▲ +' : '▼ ') + r.toLocaleString('en-US') + '%';
+}
+function pctShort(p){
+  const r = Math.round(Math.abs(p));
+  return (p > 0 ? '+' : '−') + r + '%';
 }
 
 /* ---------- Ticker with the viewer's current week ---------- */
@@ -263,7 +281,19 @@ const SFX = {
     const t = tNow();
     for (let i = 0; i < 4; i++){ tone(600, t + i*0.25, 0.12, 'square', 0.06, 900); tone(900, t + i*0.25 + 0.12, 0.12, 'square', 0.06, 600); }
   },
-  over(){ const t = tNow(); [392, 370, 349].forEach((f, i) => tone(f, t + i*0.35, 0.32, 'square', 0.1)); tone(330, t + 1.05, 0.9, 'square', 0.1, 150); }
+  levelUp(){
+    const t = tNow();
+    [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, t + i*0.08, 0.14, 'square', 0.09));
+    tone(2093, t + 0.66, 0.5, 'square', 0.08);
+  },
+  rug(){
+    const t = tNow() + 0.15;
+    tone(1200, t, 0.35, 'square', 0.1, 900);           // whoosh of the rug
+    noise(t, 0.4, 0.3, 6000);
+    tone(700, t + 0.35, 1.6, 'sawtooth', 0.12, 40);     // the crash
+    noise(t + 0.4, 1.2, 0.35, 1200);
+  },
+  over(){ const t = tNow() + 0.2; [392, 370, 349].forEach((f, i) => tone(f, t + i*0.35, 0.32, 'square', 0.1)); tone(330, t + 1.05, 0.9, 'square', 0.1, 150); }
 };
 
 /* Upbeat original chiptune loop */
@@ -277,7 +307,7 @@ const MEL = [
 const ROOTS = [45, 41, 48, 43];
 const BAS = [];
 for (let b = 0; b < 4; b++) for (let s = 0; s < 16; s++) BAS.push(s % 2 === 0 ? ROOTS[b] + (s % 4 === 2 ? 12 : 0) : 0);
-const STEP = 60 / 150 / 4;
+let STEP = 60 / 150 / 4;
 let musicOn = false, mStep = 0, mNext = 0, mTimer = null;
 function musicTick(){
   if (!ac) return;
@@ -335,7 +365,11 @@ $('playBtn').addEventListener('click', e => {
 });
 
 $('backBtn').addEventListener('click', () => {
-  running = false;
+  if (running && !rugging){
+    // Leaving mid-game keeps whatever price you had locked in
+    if (floor !== null){ ryanPrice = floor; lastPct = (floor / ryanStart - 1) * 100; saveRyan(ryanPrice, lastPct); updateTicker(); }
+  }
+  running = false; rugging = false;
   stopMusic();
   show('vidScreen');
   vid.play().catch(()=>{});
@@ -354,6 +388,7 @@ function needCoin(){
   $('credit').textContent = 'CREDIT 0';
   $('coinBtn').style.display = 'inline-block';
   $('startBtn').style.display = 'none';
+  $('mission').style.display = 'none';
   showRyan();
 }
 
@@ -366,6 +401,8 @@ $('coinBtn').addEventListener('click', () => {
     coinsIn++;
     try { localStorage.setItem('ryanCoins', coinsIn); } catch(e) {}
     $('credit').textContent = 'CREDIT 1 · COINS IN: ' + coinsIn;
+    $('mission').style.display = 'block';
+    $('rules').style.display = 'none'; // make room so START is easy to see
     $('startBtn').style.display = 'inline-block';
   }, 700);
 });
@@ -382,9 +419,14 @@ function resize(){
 addEventListener('resize', () => { if ($('game').classList.contains('on')) resize(); });
 
 const TSLA0 = 420.69;
+const LEVEL_TIME = 90;   // seconds per level (two bosses)
+const BOSS_EVERY = 35;   // boss at 35s and 70s of each level
+const BOSS_HP = 10;      // shots to take down the Space Billionaire
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
 let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
 let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
+let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0;
+let rugging = false, rugAge = 0, rugPct = 0, rugBefore = 0, rugSaved = false, shipX = 0, shipY = 0;
 let running = false, last = 0;
 let best = 0; try { best = +localStorage.getItem('tslaBest') || 0; } catch(e) {}
 
@@ -405,7 +447,11 @@ function reset(){
   stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
   tsla = TSLA0; ryan = ryanPrice; ryanStart = ryanPrice;
   lives = 3; score = 0;
-  spawnT = 0.8; goodT = 3; fireT = 0; bossT = 35; elapsed = 0; flash = 0;
+  spawnT = 0.8; goodT = 3; fireT = 0; bossT = BOSS_EVERY; elapsed = 0; flash = 0;
+  level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0;
+  rugging = false; rugAge = 0;
+  missionT = 3.5;
+  STEP = 60 / 150 / 4;
 }
 
 function start(){
@@ -416,25 +462,56 @@ function start(){
   requestAnimationFrame(loop);
 }
 
-function gameOver(){
-  running = false;
+/* Level up: faster (+10%), busier (+3%), and the $RYAN price is locked in */
+function levelUp(){
+  level++;
+  levelT = LEVEL_TIME;
+  bossT = BOSS_EVERY;
+  floor = ryan;
+  saveRyan(floor, (floor / ryanStart - 1) * 100);
+  lvlBanner = 3.2;
+  STEP = 60 / (150 * Math.pow(1.04, level - 1)) / 4; // music speeds up a little too
+  SFX.levelUp();
+  score += 1000 * level;
+}
+
+/* Game over: the rug gets pulled */
+function startRug(){
+  rugging = true; rugAge = 0;
+  shipX = P.x; shipY = P.y;
   stopMusic();
+  SFX.hurt(); SFX.rug();
+  rugBefore = ryan;
+  let after = ryan * 0.7;                     // −30%
+  rugSaved = false;
+  if (floor !== null && after < floor){ after = floor; rugSaved = true; } // can't go below the lock
+  rugPct = (after / rugBefore - 1) * 100;
+  ryan = after;
+  if (Math.round(rugPct) !== 0) addPop('R', rugPct);
+  boom(P.x, P.y, '#fff', 30);
+}
+
+function gameOver(){
+  running = false; rugging = false;
   SFX.over();
   const s = Math.floor(score);
   if (s > best) { best = s; try { localStorage.setItem('tslaBest', best); } catch(e) {} }
   const roundPct = (ryan / ryanStart - 1) * 100;
   ryanPrice = ryan; lastPct = roundPct;
-  try {
-    localStorage.setItem('ryanPrice2', ryanPrice);
-    localStorage.setItem('ryanLastPct', lastPct);
-  } catch(e) {}
+  saveRyan(ryanPrice, lastPct);
   updateTicker();
   const tPct = (tsla / TSLA0 - 1) * 100;
-  $('ovTitle').textContent = ryan > ryanStart ? 'PUMPED 🚀' : 'RUGGED 💥';
+  $('ovTitle').textContent = 'RUG PULLED 🧶';
+  $('ovTitle').style.color = '#ff3b3b';
+  let rugLine;
+  if (rugSaved && Math.round(rugPct) >= 0) rugLine = '🔒 Your locked price saved you: $RYAN held at $' + fmtR(ryan);
+  else if (rugSaved) rugLine = 'The rug took ' + pctShort(rugPct) + ', but your 🔒 lock caught it at $' + fmtR(ryan);
+  else rugLine = 'The rug pull crashed $RYAN ' + pctShort(rugPct);
   $('ovText').innerHTML =
-    '$RYAN closed at $' + fmtR(ryan) + ' (' + pctLabel(roundPct) + ')' +
+    rugLine +
+    '<br><br>$RYAN closed at $' + fmtR(ryan) + ' (' + pctLabel(roundPct) + ' this round)' +
     '<br>TSLA closed at $' + tsla.toFixed(2) + ' (' + pctLabel(tPct) + ')' +
-    '<br>Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
+    '<br>Reached level ' + level + ' · Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
     '<br><br>Insert another Ryan Coin to buy the dip.';
   $('rules').style.display = 'none';
   $('startBtn').textContent = 'BUY THE DIP (PLAY AGAIN)';
@@ -442,15 +519,43 @@ function gameOver(){
   $('ov').classList.remove('hide');
 }
 
+/* You win: Tesla is bankrupt. $RYAN keeps its price, no rug pull */
+function win(){
+  running = false; rugging = false;
+  tsla = 0;
+  stopMusic();
+  const t = tNow();
+  [523, 659, 784, 1047, 784, 1047, 1319, 1568, 2093].forEach((f, i) => tone(f, t + i*0.1, 0.18, 'square', 0.1));
+  noise(t + 0.95, 0.8, 0.3, 5000);
+  const s = Math.floor(score) + 10000 * level;
+  if (s > best) { best = s; try { localStorage.setItem('tslaBest', best); } catch(e) {} }
+  const roundPct = (ryan / ryanStart - 1) * 100;
+  ryanPrice = ryan; lastPct = roundPct;
+  saveRyan(ryanPrice, lastPct);
+  updateTicker();
+  draw();
+  $('ovTitle').textContent = '🏆 YOU WON! 🏆';
+  $('ovTitle').style.color = '#ffd400';
+  $('ovText').innerHTML =
+    'TESLA IS BANKRUPT 📉 TSLA $0.00' +
+    '<br><br>$RYAN closed at $' + fmtR(ryan) + ' (' + pctLabel(roundPct) + ' this round). No rug pull for winners!' +
+    '<br>Reached level ' + level + ' · Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
+    '<br><br>Insert another Ryan Coin to play again.';
+  $('rules').style.display = 'none';
+  $('startBtn').textContent = 'PLAY AGAIN';
+  needCoin();
+  $('ov').classList.remove('hide');
+}
+
 /* Every price move is a % and shows up in the HUD in green or red */
 function addPop(side, pct){
-  pops.push({side, t:(pct > 0 ? '+' : '−') + Math.abs(pct) + '%', c:pct > 0 ? '#18c964' : '#ff3b3b', life:1.3});
+  pops.push({side, t:pctShort(pct), c:pct > 0 ? '#18c964' : '#ff3b3b', life:1.3});
 }
 function floatText(x, y, label, pct){
-  texts.push({x, y, t:label + ' ' + (pct > 0 ? '+' : '−') + Math.abs(pct) + '%', c:pct > 0 ? '#18c964' : '#ff3b3b', life:1});
+  texts.push({x, y, t:label + ' ' + pctShort(pct), c:pct > 0 ? '#18c964' : '#ff3b3b', life:1});
 }
 function moveTsla(pct, x, y){
-  tsla = Math.max(0.01, tsla * (1 + pct/100));
+  tsla = Math.max(0, tsla * (1 + pct/100));
   addPop('L', pct);
   if (x !== undefined) floatText(x, y, 'TSLA', pct);
 }
@@ -472,22 +577,46 @@ const hit = (a, b) => Math.abs(a.x-b.x) < (a.w+b.w)/2 && Math.abs(a.y-b.y) < (a.
 function loop(now){
   if (!running) return;
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
-  update(dt);
-  if (running) draw();
+  if (rugging){
+    rugAge += dt;
+    tickFx(dt);
+    draw();
+    drawRug();
+    if (rugAge >= 3) gameOver();
+  } else {
+    update(dt);
+    if (running) draw();
+  }
   requestAnimationFrame(loop);
 }
 
 function spawnBoss(){
-  boss = {x:W/2, y:-60, w:96, h:70, hp:5, vx:(Math.random() < 0.5 ? -1 : 1) * (220 + Math.random()*80),
+  boss = {x:W/2, y:-60, w:96, h:70, hp:BOSS_HP, vx:(Math.random() < 0.5 ? -1 : 1) * (220 + Math.random()*80),
     t:0, life:12, leaving:false, hitT:0};
   banner = 2.5;
   SFX.siren();
 }
 
+function tickFx(dt){
+  parts.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; });
+  parts = parts.filter(p => p.life > 0);
+  texts.forEach(t => { t.y -= 50*dt; t.life -= dt; });
+  texts = texts.filter(t => t.life > 0);
+  pops.forEach(p => p.life -= dt);
+  pops = pops.filter(p => p.life > 0);
+}
+
 function update(dt){
-  elapsed += dt; score += dt * 10;
-  const lvl = Math.min(elapsed / 90, 1);
+  elapsed += dt; score += dt * 10 * level;
+  const spd = Math.pow(1.10, level - 1);   // 10% faster each level
+  const more = Math.pow(1.03, level - 1);  // 3% more stuff each level
   const player = {x:P.x, y:P.y, w:24, h:40};
+
+  // Level timer
+  levelT -= dt;
+  if (levelT <= 0) levelUp();
+  if (lvlBanner > 0) lvlBanner -= dt;
+  if (missionT > 0) missionT -= dt;
 
   // Move player
   const sp = 430;
@@ -510,9 +639,9 @@ function update(dt){
   bullets.forEach(b => b.y -= 680*dt);
   bullets = bullets.filter(b => b.y > -20);
 
-  // Space Billionaire every 35 seconds
+  // Space Billionaire every 35 seconds (twice per level)
   bossT -= dt;
-  if (bossT <= 0 && !boss){ bossT = 35; spawnBoss(); }
+  if (bossT <= 0 && !boss){ bossT = BOSS_EVERY; spawnBoss(); }
   if (banner > 0) banner -= dt;
   if (boss){
     const B = boss;
@@ -550,25 +679,25 @@ function update(dt){
   // Spawn red candles and FUD boxes
   spawnT -= dt;
   if (spawnT <= 0){
-    spawnT = 1.0 - lvl*0.55 + Math.random()*0.35;
-    if (Math.random() < 0.3 + lvl*0.1){
+    spawnT = (0.9 + Math.random()*0.35) / more;
+    if (Math.random() < 0.3){
       const t = FUD[Math.random()*FUD.length | 0];
       cx.font = 'bold 15px Arial';
       const w = cx.measureText(t).width + 20;
       foes.push({k:'fud', t, x:w/2 + Math.random()*(W-w), y:-20, w, h:28,
-        vy:80 + Math.random()*50 + lvl*100, vx:(Math.random()-0.5)*90, hp:3, max:3});
+        vy:(90 + Math.random()*50) * spd, vx:(Math.random()-0.5)*90, hp:3, max:3});
     } else {
       const h = 30 + Math.random()*40;
       foes.push({k:'candle', x:20 + Math.random()*(W-40), y:-h, w:18, h,
-        vy:100 + Math.random()*70 + lvl*140, vx:0, hp:1, max:1});
+        vy:(120 + Math.random()*70) * spd, vx:0, hp:1, max:1});
     }
   }
 
   // Spawn green candles
   goodT -= dt;
   if (goodT <= 0){
-    goodT = 3 + Math.random()*3;
-    goods.push({x:20 + Math.random()*(W-40), y:-40, w:18, h:40});
+    goodT = (3 + Math.random()*3) / more;
+    goods.push({x:20 + Math.random()*(W-40), y:-40, w:18, h:40, vy:130 * spd});
   }
 
   // Enemies
@@ -579,8 +708,8 @@ function update(dt){
       if (!b.dead && f.hp > 0 && hit(b, f)){
         b.dead = true; f.hp--;
         if (f.hp <= 0){
-          if (f.k === 'fud'){ moveRyan(10, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
-          else { moveTsla(-10, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
+          if (f.k === 'fud'){ moveRyan(2, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
+          else { moveTsla(-2, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
           SFX.boom();
         } else SFX.tink();
       }
@@ -588,22 +717,23 @@ function update(dt){
     if (f.hp > 0 && P.inv <= 0 && hit(f, player)){
       f.hp = 0; lives--; P.inv = 1.5; flash = 0.35;
       boom(P.x, P.y, '#fff', 24);
-      SFX.hurt();
+      if (lives > 0) SFX.hurt();
     }
     if (f.hp > 0 && f.y - f.h/2 > H){
       f.hp = 0; flash = 0.15;
-      if (f.k === 'fud'){ moveRyan(-10); SFX.bad(); }
-      else { moveTsla(10); SFX.tslaUp(); }
+      if (f.k === 'fud'){ moveRyan(-3); SFX.bad(); }
+      else { moveTsla(3); SFX.tslaUp(); }
     }
   }
   foes = foes.filter(f => f.hp > 0);
+  if (tsla < 0.005){ win(); return; }   // TSLA shows $0.00: bankrupt!
   bullets = bullets.filter(b => !b.dead);
 
   // Green candles: fly into them, bullets pass through
   for (const g of goods){
-    g.y += 130*dt;
+    g.y += g.vy*dt;
     if (!g.got && hit(g, {x:P.x, y:P.y, w:28, h:44})){
-      g.got = true; moveRyan(10, g.x, g.y); score += 500;
+      g.got = true; moveRyan(5, g.x, g.y); score += 500;
       boom(g.x, g.y, '#18c964', 18); SFX.pickup();
     } else if (!g.got && g.y - g.h/2 > H){
       g.got = true; moveRyan(-10); SFX.bad();
@@ -611,23 +741,18 @@ function update(dt){
   }
   goods = goods.filter(g => !g.got);
 
-  // Particles, floating text, HUD pops
-  parts.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; });
-  parts = parts.filter(p => p.life > 0);
-  texts.forEach(t => { t.y -= 50*dt; t.life -= dt; });
-  texts = texts.filter(t => t.life > 0);
-  pops.forEach(p => p.life -= dt);
-  pops = pops.filter(p => p.life > 0);
+  tickFx(dt);
 
   // Stars
-  stars.forEach(s => { s.y += s.s*40*dt; if (s.y > H) { s.y = 0; s.x = Math.random()*W; } });
+  stars.forEach(s => { s.y += s.s*40*spd*dt; if (s.y > H) { s.y = 0; s.x = Math.random()*W; } });
 
   if (flash > 0) flash -= dt;
-  if (lives <= 0) gameOver();
+  if (lives <= 0) startRug();
 }
 
-function drawShip(x, y){
+function drawShip(x, y, rot){
   cx.save(); cx.translate(x, y);
+  if (rot) cx.rotate(rot);
   cx.fillStyle = Math.random() < 0.5 ? '#ffb300' : '#ff5a00';
   cx.beginPath(); cx.moveTo(-7,18); cx.lineTo(0, 30 + Math.random()*10); cx.lineTo(7,18); cx.fill();
   cx.fillStyle = '#c00';
@@ -662,13 +787,68 @@ function drawBoss(B){
   cx.restore();
   const bw = 70;
   cx.fillStyle = '#300'; cx.fillRect(B.x - bw/2, B.y - 48, bw, 7);
-  cx.fillStyle = '#ffd400'; cx.fillRect(B.x - bw/2, B.y - 48, bw * B.hp / 5, 7);
+  cx.fillStyle = '#ffd400'; cx.fillRect(B.x - bw/2, B.y - 48, bw * B.hp / BOSS_HP, 7);
 }
 
 function drawCandle(x, y, w, h, col){
   cx.fillStyle = col;
   cx.fillRect(x-1, y-h/2-10, 2, h+20);
   cx.fillRect(x-w/2, y-h/2, w, h);
+}
+
+/* A cartoon Persian rug */
+function drawRugShape(x, y, w, h){
+  cx.save(); cx.translate(x, y);
+  cx.strokeStyle = '#f3e3b0'; cx.lineWidth = 2;
+  for (let i = -h/2 + 3; i < h/2; i += 5){
+    cx.beginPath(); cx.moveTo(-w/2 - 8, i); cx.lineTo(-w/2, i); cx.stroke();
+    cx.beginPath(); cx.moveTo(w/2, i); cx.lineTo(w/2 + 8, i); cx.stroke();
+  }
+  cx.fillStyle = '#8b1e1e'; cx.fillRect(-w/2, -h/2, w, h);
+  cx.strokeStyle = '#e0b040'; cx.lineWidth = 3; cx.strokeRect(-w/2 + 5, -h/2 + 5, w - 10, h - 10);
+  cx.fillStyle = '#1e3a8b';
+  cx.beginPath(); cx.moveTo(0, -h/2 + 9); cx.lineTo(w/4, 0); cx.lineTo(0, h/2 - 9); cx.lineTo(-w/4, 0); cx.closePath(); cx.fill();
+  cx.fillStyle = '#e0b040';
+  cx.beginPath(); cx.arc(0, 0, 4, 0, Math.PI*2); cx.fill();
+  cx.restore();
+}
+
+function drawRug(){
+  const t = rugAge;
+  // The rug yanks out sideways
+  const rugOff = t < 0.15 ? 0 : Math.pow((t - 0.15) / 0.45, 2) * (W + 200);
+  if (rugOff < W + 150) drawRugShape(shipX + rugOff, shipY + 34, 120, 34);
+  // Ship hangs for a beat, then drops and spins
+  if (t < 0.6) drawShip(shipX, shipY);
+  else {
+    const ft = t - 0.6;
+    const y = shipY + ft*ft*900;
+    if (y < H + 60) drawShip(shipX + ft*40, y, ft*7);
+  }
+  // Big red banner
+  if (t > 0.3){
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const s = Math.min(1, (t - 0.3) / 0.25);
+    cx.save();
+    cx.translate(W/2, H*0.4);
+    cx.scale(0.5 + s*0.5, 0.5 + s*0.5);
+    if (Math.floor(t * 6) % 2 === 0 || t > 1.5){
+      cx.font = '900 ' + Math.min(54, W/7) + 'px Arial';
+      cx.lineWidth = 6; cx.strokeStyle = '#000';
+      cx.strokeText('RUG PULLED!', 0, 0);
+      cx.fillStyle = '#ff3b3b';
+      cx.fillText('RUG PULLED!', 0, 0);
+    }
+    cx.font = '900 ' + Math.min(28, W/14) + 'px Arial';
+    const r = Math.round(rugPct);
+    cx.fillStyle = r < 0 ? '#ff3b3b' : '#ffd400';
+    cx.fillText(r < 0 ? '$RYAN ' + pctShort(rugPct) : '🔒 LOCK HELD', 0, 50);
+    if (rugSaved && r < 0){
+      cx.font = 'bold 16px Arial'; cx.fillStyle = '#ffd400';
+      cx.fillText('🔒 Caught by your level lock', 0, 82);
+    }
+    cx.restore();
+  }
 }
 
 function drawBg(){
@@ -683,6 +863,9 @@ function drawIdle(){
 }
 
 function draw(){
+  cx.save();
+  if (rugging && rugAge < 0.9) cx.translate((Math.random()-0.5)*14, (Math.random()-0.5)*14); // screen shake
+
   drawBg();
 
   goods.forEach(g => drawCandle(g.x, g.y, g.w, g.h, '#18c964'));
@@ -703,7 +886,7 @@ function draw(){
   cx.fillStyle = '#7df9ff';
   bullets.forEach(b => cx.fillRect(b.x - 2, b.y - 7, 4, 14));
 
-  if (!(P.inv > 0 && Math.floor(P.inv * 10) % 2)) drawShip(P.x, P.y);
+  if (!rugging && !(P.inv > 0 && Math.floor(P.inv * 10) % 2)) drawShip(P.x, P.y);
 
   parts.forEach(p => { cx.globalAlpha = p.life / 0.6; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, 3, 3); });
   cx.globalAlpha = 1;
@@ -713,12 +896,46 @@ function draw(){
   cx.globalAlpha = 1;
 
   if (flash > 0){ cx.fillStyle = 'rgba(255,0,0,' + flash + ')'; cx.fillRect(0, 0, W, H); }
+  if (rugging && rugAge < 0.5){ cx.fillStyle = 'rgba(255,0,0,' + (0.5 - rugAge) + ')'; cx.fillRect(0, 0, W, H); }
 
-  if (banner > 0 && Math.floor(banner * 4) % 2){
+  // Boss warning banner
+  if (!rugging && banner > 0 && Math.floor(banner * 4) % 2){
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.font = '900 ' + Math.min(26, W/16) + 'px Arial'; cx.fillStyle = '#ffd400';
     cx.fillText('🚨 SPACE BILLIONAIRE INBOUND 🚨', W/2, H*0.42);
   }
+
+  // Mission banner at the start of a game
+  if (!rugging && missionT > 0){
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.globalAlpha = Math.min(1, missionT);
+    cx.font = '900 ' + Math.min(34, W/11) + 'px Arial';
+    cx.lineWidth = 5; cx.strokeStyle = '#000';
+    cx.strokeText('🎯 BANKRUPT TESLA!', W/2, H*0.42);
+    cx.fillStyle = '#ff3b3b'; cx.fillText('🎯 BANKRUPT TESLA!', W/2, H*0.42);
+    cx.font = 'bold ' + Math.min(20, W/20) + 'px Arial'; cx.fillStyle = '#ffd400';
+    cx.fillText('Shoot TSLA down to $0.00 to WIN', W/2, H*0.42 + 38);
+    cx.globalAlpha = 1;
+  }
+
+  // Level up banner
+  if (!rugging && lvlBanner > 0){
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.globalAlpha = Math.min(1, lvlBanner);
+    const pulse = 1 + Math.sin(lvlBanner * 10) * 0.05;
+    cx.save(); cx.translate(W/2, H*0.42); cx.scale(pulse, pulse);
+    cx.font = '900 ' + Math.min(46, W/8) + 'px Arial';
+    cx.lineWidth = 5; cx.strokeStyle = '#000'; cx.strokeText('LEVEL ' + level + '!', 0, 0);
+    cx.fillStyle = '#18c964'; cx.fillText('LEVEL ' + level + '!', 0, 0);
+    cx.font = 'bold ' + Math.min(18, W/22) + 'px Arial'; cx.fillStyle = '#ffd400';
+    cx.fillText('🔒 $RYAN LOCKED AT $' + fmtR(floor), 0, 40);
+    cx.font = '14px Arial'; cx.fillStyle = '#ccc';
+    cx.fillText('Faster. Busier. Keep pumping.', 0, 64);
+    cx.restore();
+    cx.globalAlpha = 1;
+  }
+
+  cx.restore();
 
   // HUD: TSLA vs $RYAN
   cx.textBaseline = 'top';
@@ -749,14 +966,21 @@ function draw(){
   });
   cx.globalAlpha = 1;
 
-  // Middle: VS, score, lives
+  // Middle: VS + level, score, lives, level timer, lock
   cx.textAlign = 'center';
-  cx.font = '900 16px Arial'; cx.fillStyle = '#fff';
-  cx.fillText('VS', W/2, 12);
+  cx.font = '900 15px Arial'; cx.fillStyle = '#fff';
+  cx.fillText('VS · LVL ' + level, W/2, 10);
   cx.font = 'bold 13px Arial'; cx.fillStyle = '#ccc';
-  cx.fillText(Math.floor(score).toLocaleString(), W/2, 32);
+  cx.fillText(Math.floor(score).toLocaleString(), W/2, 29);
   cx.font = '14px Arial';
-  cx.fillText('🚀'.repeat(Math.max(lives, 0)), W/2, 50);
+  cx.fillText('🚀'.repeat(Math.max(lives, 0)), W/2, 45);
+  const bw = 80, prog = 1 - Math.max(levelT, 0) / LEVEL_TIME;
+  cx.fillStyle = '#222'; cx.fillRect(W/2 - bw/2, 66, bw, 5);
+  cx.fillStyle = '#18c964'; cx.fillRect(W/2 - bw/2, 66, bw * prog, 5);
+  if (floor !== null){
+    cx.font = 'bold 11px Arial'; cx.fillStyle = '#ffd400';
+    cx.fillText('🔒 $' + fmtR(floor), W/2, 75);
+  }
 }
 </script>
 </body>
