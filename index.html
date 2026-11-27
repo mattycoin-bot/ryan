@@ -15,6 +15,8 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 .tag{background:#ffd400;color:#000;font-weight:900;padding:0 14px;height:100%;display:flex;align-items:center;white-space:nowrap;z-index:2;font-size:15px}
 .track{display:flex;white-space:nowrap;animation:scroll 30s linear infinite}
 .track span{padding-right:60px;font-weight:700;font-size:16px}
+.track .up{color:#7dffb0}
+.track .dn{color:#ffd0d0}
 @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* Tap page with flying coins */
@@ -33,26 +35,26 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 /* Game */
 #game{background:#05070d}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.78);padding:24px;gap:16px;z-index:4}
+.overlay{position:absolute;inset:0;display:flex;background:rgba(0,0,0,.82);padding:20px;z-index:4;overflow-y:auto}
 .overlay.hide{display:none}
+.ovin{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 .overlay h1{font-size:clamp(28px,8vw,54px);color:#18c964}
-.overlay p{color:#ccc;max-width:440px;line-height:1.45}
+.overlay p{color:#ddd;max-width:460px;line-height:1.5;font-size:15px}
+.rules{color:#ddd;max-width:460px;font-size:14px;line-height:1.5;text-align:left;list-style:none}
+.rules li{margin:3px 0}
 .btn{background:#18c964;color:#000;border:0;font-weight:900;font-size:22px;padding:14px 30px;border-radius:12px;cursor:pointer}
 .btn.alt{background:#333;color:#fff;font-size:14px;padding:8px 14px;opacity:.85}
 #backBtn{position:absolute;bottom:10px;right:10px;z-index:5}
+#muteBtn{position:absolute;bottom:10px;left:10px;z-index:5}
 
 /* Ryan coin slot */
-.slot{width:90px;height:14px;background:#111;border:3px solid #555;border-radius:4px;position:relative;margin-top:70px}
-.coin{position:absolute;left:50%;top:-70px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:3px solid #7a5200;color:#5a3a00;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #f5b40088}
+.slot{width:90px;height:14px;background:#111;border:3px solid #555;border-radius:4px;position:relative;margin-top:66px}
+.coin{position:absolute;left:50%;top:-66px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:3px solid #7a5200;color:#5a3a00;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #f5b40088}
 .coin.drop{animation:drop .7s ease-in forwards}
-@keyframes drop{60%{transform:translateY(55px)}100%{transform:translateY(70px) scaleX(.15);opacity:0}}
+@keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
 .credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
 #startBtn{display:none}
-
-/* Ryan coin price */
-.rprice{font-family:monospace;font-size:22px;font-weight:900;color:#18c964;position:relative;text-shadow:0 0 12px #18c96488}
-.pop{position:absolute;left:100%;top:0;margin-left:8px;color:#ffd400;white-space:nowrap;animation:pop 1.4s forwards}
-@keyframes pop{to{transform:translateY(-34px);opacity:0}}
+.rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
 </style>
 </head>
 <body>
@@ -81,15 +83,26 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 <!-- GAME -->
 <div id="game" class="screen">
   <canvas id="cv"></canvas>
+  <button class="btn alt" id="muteBtn">🔊 Sound</button>
   <button class="btn alt" id="backBtn">✕ Back to video</button>
   <div class="overlay" id="ov">
-    <h1 id="ovTitle">TSLA vs $RYAN 🚀</h1>
-    <p id="ovText">Shoot the red candles and the FUD before they tank the price. Grab the green candles to pump it. The better you play, the higher $RYAN goes.<br><br>Phone: drag your finger. Computer: arrow keys or WASD. Your rocket fires on its own.</p>
-    <div class="rprice" id="rprice"></div>
-    <div class="slot"><div class="coin" id="coin">R</div></div>
-    <div class="credit" id="credit">CREDIT 0</div>
-    <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
-    <button class="btn" id="startBtn">START</button>
+    <div class="ovin">
+      <h1 id="ovTitle">PUMP $RYAN 🚀</h1>
+      <p id="ovText">Ryan's coin is racing Tesla. Pump $RYAN, dump TSLA.</p>
+      <ul class="rules" id="rules">
+        <li>🟥 <b>Shoot red candles:</b> TSLA −10%. Let one past: TSLA +10%.</li>
+        <li>🟩 <b>Fly into green candles</b> (don't shoot them): $RYAN +10%. Miss one: $RYAN −10%.</li>
+        <li>🟨 <b>FUD boxes take 3 shots:</b> $RYAN +10%. Let one past: $RYAN −10%.</li>
+        <li>🤑 <b>Space Billionaire</b> every 35 sec. 5 shots: $RYAN +30%. Don't get distracted!</li>
+        <li>💥 Red candles and FUD boxes cost a life if they hit you. 3 lives.</li>
+        <li>🎮 Phone: drag your finger. Computer: arrow keys or WASD. You fire on your own.</li>
+      </ul>
+      <div class="rprice" id="rprice"></div>
+      <div class="slot"><div class="coin" id="coin">R</div></div>
+      <div class="credit" id="credit">CREDIT 0</div>
+      <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
+      <button class="btn" id="startBtn">START</button>
+    </div>
   </div>
 </div>
 
@@ -97,13 +110,23 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 const $ = id => document.getElementById(id);
 
 /* ---------- Saved Ryan coin stats ---------- */
-let ryanPrice = 0.0069, coinsIn = 0, ryanPct = 14000;
+let ryanPrice = 0.0069, coinsIn = 0, lastPct = null;
 try {
-  ryanPrice = +localStorage.getItem('ryanPrice') || 0.0069;
+  ryanPrice = +localStorage.getItem('ryanPrice2') || 0.0069;
   coinsIn = +localStorage.getItem('ryanCoins') || 0;
-  const p = localStorage.getItem('ryanPct');
-  if (p !== null) ryanPct = +p;
+  const p = localStorage.getItem('ryanLastPct');
+  if (p !== null) lastPct = +p;
 } catch(e) {}
+
+function fmtR(p){
+  if (p < 0.01) return p.toFixed(6);
+  if (p < 1) return p.toFixed(4);
+  return p.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function pctLabel(p){
+  const r = Math.round(p);
+  return (r >= 0 ? '▲ +' : '▼ ') + r.toLocaleString('en-US') + '%';
+}
 
 /* ---------- Ticker with the viewer's current week ---------- */
 function weekLabel(){
@@ -113,21 +136,20 @@ function weekLabel(){
   const f = x => x.toLocaleDateString('en-US', {month:'short', day:'numeric'});
   return 'WEEK OF ' + f(mon) + ' – ' + f(sun) + ', ' + sun.getFullYear();
 }
-function pctLabel(p){
-  return (p >= 100 ? '▲ +' : '▼ +') + Math.round(p).toLocaleString('en-US') + '%';
-}
 function updateTicker(){
+  const ryanItem = lastPct === null
+    ? '<span>$RYAN $' + fmtR(ryanPrice) + ' 🚀</span>'
+    : '<span class="' + (lastPct >= 0 ? 'up' : 'dn') + '">$RYAN $' + fmtR(ryanPrice) + ' ' + pctLabel(lastPct) + '</span>';
   const items = [
-    "BREAKING: RYAN'S SHITCOIN PICK — " + weekLabel(),
-    "$RYAN " + pctLabel(ryanPct),
-    "ANALYSTS: \"TRUST ME BRO\"",
-    "$HODL ▲ +69%",
-    "$RUG ▼ -99.9%",
-    "TO THE MOON 🚀",
-    "NOT FINANCIAL ADVICE"
-  ];
-  const spans = items.map(s => '<span>' + s + '</span>').join('');
-  $('track').innerHTML = spans + spans;
+    "<span>BREAKING: RYAN'S SHITCOIN PICK — " + weekLabel() + "</span>",
+    ryanItem,
+    '<span>ANALYSTS: "TRUST ME BRO"</span>',
+    '<span class="up">$HODL ▲ +69%</span>',
+    '<span class="dn">$RUG ▼ -99.9%</span>',
+    '<span>TO THE MOON 🚀</span>',
+    '<span>NOT FINANCIAL ADVICE</span>'
+  ].join('');
+  $('track').innerHTML = items + items;
 }
 updateTicker();
 
@@ -178,6 +200,111 @@ function bgLoop(now){
 }
 requestAnimationFrame(bgLoop);
 
+/* ---------- 8-bit sound ---------- */
+let ac = null, master = null, muted = false, noiseBuf = null;
+try { muted = localStorage.getItem('ryanMute') === '1'; } catch(e) {}
+
+function audio(){
+  if (!ac){
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain();
+      master.gain.value = muted ? 0 : 1;
+      master.connect(ac.destination);
+    } catch(e) { ac = null; return null; }
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tNow(){ return audio() ? ac.currentTime : 0; }
+function tone(f, t0, dur, type, vol, f2){
+  if (!audio()) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g); g.connect(master);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noise(t0, dur, vol, freq){
+  if (!audio()) return;
+  if (!noiseBuf){
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+  }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf;
+  f.type = 'lowpass';
+  f.frequency.setValueAtTime(freq, t0);
+  f.frequency.exponentialRampToValueAtTime(80, t0 + dur);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(master);
+  s.start(t0); s.stop(t0 + dur);
+}
+
+const SFX = {
+  coin(){ const t = tNow(); tone(988, t, 0.1, 'square', 0.12); tone(1319, t + 0.08, 0.3, 'square', 0.12); },
+  shoot(){ tone(1500, tNow(), 0.08, 'square', 0.03, 300); },
+  tink(){ tone(700, tNow(), 0.06, 'square', 0.05, 1100); },
+  boom(){ const t = tNow(); noise(t, 0.4, 0.35, 3000); tone(160, t, 0.3, 'square', 0.08, 40); },
+  bigBoom(){
+    const t = tNow(); noise(t, 1.0, 0.5, 4000);
+    [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + 0.15 + i*0.07, 0.15, 'square', 0.08));
+  },
+  pickup(){ const t = tNow(); [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i*0.05, 0.1, 'square', 0.08)); },
+  bad(){ const t = tNow(); tone(330, t, 0.2, 'sawtooth', 0.09, 250); tone(220, t + 0.18, 0.4, 'sawtooth', 0.09, 110); },
+  tslaUp(){ tone(300, tNow(), 0.25, 'triangle', 0.1, 600); },
+  hurt(){ const t = tNow(); noise(t, 0.5, 0.45, 1500); tone(220, t, 0.6, 'sawtooth', 0.12, 40); },
+  siren(){
+    const t = tNow();
+    for (let i = 0; i < 4; i++){ tone(600, t + i*0.25, 0.12, 'square', 0.06, 900); tone(900, t + i*0.25 + 0.12, 0.12, 'square', 0.06, 600); }
+  },
+  over(){ const t = tNow(); [392, 370, 349].forEach((f, i) => tone(f, t + i*0.35, 0.32, 'square', 0.1)); tone(330, t + 1.05, 0.9, 'square', 0.1, 150); }
+};
+
+/* Upbeat original chiptune loop */
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+const MEL = [
+  69,0,72,0,76,0,72,0,81,0,79,76,0,74,72,0,
+  72,0,77,0,81,0,77,0,84,0,81,77,0,76,74,0,
+  72,0,76,0,79,0,76,0,84,0,83,79,0,76,72,0,
+  71,0,74,0,79,0,74,0,83,0,81,79,76,74,71,0
+];
+const ROOTS = [45, 41, 48, 43];
+const BAS = [];
+for (let b = 0; b < 4; b++) for (let s = 0; s < 16; s++) BAS.push(s % 2 === 0 ? ROOTS[b] + (s % 4 === 2 ? 12 : 0) : 0);
+const STEP = 60 / 150 / 4;
+let musicOn = false, mStep = 0, mNext = 0, mTimer = null;
+function musicTick(){
+  if (!ac) return;
+  while (mNext < ac.currentTime + 0.12){
+    const i = mStep % 64;
+    if (MEL[i]) tone(NOTE(MEL[i]), mNext, STEP*0.9, 'square', 0.03);
+    if (BAS[i]) tone(NOTE(BAS[i]), mNext, STEP*1.8, 'triangle', 0.09);
+    if (i % 2 === 0) noise(mNext, 0.04, i % 4 === 0 ? 0.05 : 0.025, 9000);
+    mNext += STEP; mStep++;
+  }
+}
+function startMusic(){
+  if (!audio() || musicOn) return;
+  musicOn = true; mStep = 0; mNext = ac.currentTime + 0.05;
+  mTimer = setInterval(musicTick, 25);
+}
+function stopMusic(){ musicOn = false; clearInterval(mTimer); }
+
+function setMute(m){
+  muted = m;
+  try { localStorage.setItem('ryanMute', m ? '1' : '0'); } catch(e) {}
+  if (master) master.gain.value = m ? 0 : 1;
+  $('muteBtn').textContent = m ? '🔇 Muted' : '🔊 Sound';
+}
+setMute(muted);
+$('muteBtn').addEventListener('click', () => { audio(); setMute(!muted); });
+
 /* ---------- Screens ---------- */
 function show(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
@@ -209,32 +336,16 @@ $('playBtn').addEventListener('click', e => {
 
 $('backBtn').addEventListener('click', () => {
   running = false;
+  stopMusic();
   show('vidScreen');
   vid.play().catch(()=>{});
 });
 
 $('startBtn').addEventListener('click', start);
 
-/* ---------- Ryan coin ---------- */
-function fmtR(p){
-  return p < 1 ? p.toFixed(4) : p.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-}
+/* ---------- Ryan coin slot ---------- */
 function showRyan(){
-  $('rprice').textContent = '1 $RYAN = $' + fmtR(ryanPrice) + ' ▲';
-}
-
-function clink(){
-  try{
-    const a = new (window.AudioContext || window.webkitAudioContext)();
-    [988, 1319].forEach((f, i) => {
-      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i*0.08;
-      o.type = 'square'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.15, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-      o.connect(g); g.connect(a.destination);
-      o.start(t); o.stop(t + 0.3);
-    });
-  }catch(e){}
+  $('rprice').textContent = '1 $RYAN = $' + fmtR(ryanPrice) + (lastPct === null ? '' : ' ' + pctLabel(lastPct));
 }
 
 function needCoin(){
@@ -247,23 +358,13 @@ function needCoin(){
 }
 
 $('coinBtn').addEventListener('click', () => {
+  audio(); // unlocks sound on phones
   $('coinBtn').style.display = 'none';
   $('coin').classList.add('drop');
   setTimeout(() => {
-    clink();
-    // Buying the dip pumps Ryan Coin 25–100%
-    const pct = 25 + Math.random()*75;
-    ryanPrice *= 1 + pct/100;
+    SFX.coin();
     coinsIn++;
-    try {
-      localStorage.setItem('ryanPrice', ryanPrice);
-      localStorage.setItem('ryanCoins', coinsIn);
-    } catch(e) {}
-    showRyan();
-    const pop = document.createElement('span');
-    pop.className = 'pop';
-    pop.textContent = '+' + pct.toFixed(0) + '% 🚀';
-    $('rprice').appendChild(pop);
+    try { localStorage.setItem('ryanCoins', coinsIn); } catch(e) {}
     $('credit').textContent = 'CREDIT 1 · COINS IN: ' + coinsIn;
     $('startBtn').style.display = 'inline-block';
   }, 700);
@@ -280,14 +381,12 @@ function resize(){
 }
 addEventListener('resize', () => { if ($('game').classList.contains('on')) resize(); });
 
+const TSLA0 = 420.69;
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
-let P, bullets, foes, goods, parts, stars, hist;
-let price, lastPrice, lives, score, spawnT, goodT, fireT, histT, elapsed, flash, livePct;
+let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
+let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
 let running = false, last = 0;
 let best = 0; try { best = +localStorage.getItem('tslaBest') || 0; } catch(e) {}
-
-// How well you play sets $RYAN: score of 10,000 = +14,000%
-const perfPct = s => Math.min(14000, Math.round(s * 1.4));
 
 const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === ' ') e.preventDefault(); });
@@ -301,33 +400,64 @@ addEventListener('pointercancel', () => { pointer = null; });
 
 function reset(){
   P = {x:W/2, y:H-90, inv:0};
-  bullets = []; foes = []; goods = []; parts = []; hist = [100];
+  bullets = []; foes = []; goods = []; parts = []; texts = []; pops = [];
+  boss = null; banner = 0;
   stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
-  price = 100; lastPrice = 100; lives = 3; score = 0; livePct = 0;
-  spawnT = 0.5; goodT = 4; fireT = 0; histT = 0; elapsed = 0; flash = 0;
+  tsla = TSLA0; ryan = ryanPrice; ryanStart = ryanPrice;
+  lives = 3; score = 0;
+  spawnT = 0.8; goodT = 3; fireT = 0; bossT = 35; elapsed = 0; flash = 0;
 }
 
 function start(){
   resize(); reset();
   $('ov').classList.add('hide');
+  startMusic();
   running = true; last = performance.now();
   requestAnimationFrame(loop);
 }
 
 function gameOver(){
   running = false;
+  stopMusic();
+  SFX.over();
   const s = Math.floor(score);
   if (s > best) { best = s; try { localStorage.setItem('tslaBest', best); } catch(e) {} }
-  ryanPct = perfPct(s);
-  try { localStorage.setItem('ryanPct', ryanPct); } catch(e) {}
+  const roundPct = (ryan / ryanStart - 1) * 100;
+  ryanPrice = ryan; lastPct = roundPct;
+  try {
+    localStorage.setItem('ryanPrice2', ryanPrice);
+    localStorage.setItem('ryanLastPct', lastPct);
+  } catch(e) {}
   updateTicker();
-  $('ovTitle').textContent = price <= 0 ? 'MARGIN CALLED 📉' : 'RUGGED 💥';
-  $('ovText').innerHTML = 'Final TSLA price: $' + Math.max(price,0).toFixed(2) +
-    '<br>$RYAN closed at ' + pctLabel(ryanPct) +
-    '<br>Score: ' + s.toLocaleString() + '<br>Best: ' + best.toLocaleString();
+  const tPct = (tsla / TSLA0 - 1) * 100;
+  $('ovTitle').textContent = ryan > ryanStart ? 'PUMPED 🚀' : 'RUGGED 💥';
+  $('ovText').innerHTML =
+    '$RYAN closed at $' + fmtR(ryan) + ' (' + pctLabel(roundPct) + ')' +
+    '<br>TSLA closed at $' + tsla.toFixed(2) + ' (' + pctLabel(tPct) + ')' +
+    '<br>Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
+    '<br><br>Insert another Ryan Coin to buy the dip.';
+  $('rules').style.display = 'none';
   $('startBtn').textContent = 'BUY THE DIP (PLAY AGAIN)';
   needCoin();
   $('ov').classList.remove('hide');
+}
+
+/* Every price move is a % and shows up in the HUD in green or red */
+function addPop(side, pct){
+  pops.push({side, t:(pct > 0 ? '+' : '−') + Math.abs(pct) + '%', c:pct > 0 ? '#18c964' : '#ff3b3b', life:1.3});
+}
+function floatText(x, y, label, pct){
+  texts.push({x, y, t:label + ' ' + (pct > 0 ? '+' : '−') + Math.abs(pct) + '%', c:pct > 0 ? '#18c964' : '#ff3b3b', life:1});
+}
+function moveTsla(pct, x, y){
+  tsla = Math.max(0.01, tsla * (1 + pct/100));
+  addPop('L', pct);
+  if (x !== undefined) floatText(x, y, 'TSLA', pct);
+}
+function moveRyan(pct, x, y){
+  ryan = Math.max(0.000001, ryan * (1 + pct/100));
+  addPop('R', pct);
+  if (x !== undefined) floatText(x, y, '$RYAN', pct);
 }
 
 function boom(x, y, c, n){
@@ -347,9 +477,17 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
+function spawnBoss(){
+  boss = {x:W/2, y:-60, w:96, h:70, hp:5, vx:(Math.random() < 0.5 ? -1 : 1) * (220 + Math.random()*80),
+    t:0, life:12, leaving:false, hitT:0};
+  banner = 2.5;
+  SFX.siren();
+}
+
 function update(dt){
   elapsed += dt; score += dt * 10;
-  const lvl = Math.min(elapsed / 60, 1);
+  const lvl = Math.min(elapsed / 90, 1);
+  const player = {x:P.x, y:P.y, w:24, h:40};
 
   // Move player
   const sp = 430;
@@ -368,31 +506,68 @@ function update(dt){
 
   // Auto fire
   fireT -= dt;
-  if (fireT <= 0){ fireT = 0.15; bullets.push({x:P.x, y:P.y-28, w:4, h:14}); }
+  if (fireT <= 0){ fireT = 0.15; bullets.push({x:P.x, y:P.y-28, w:4, h:14}); SFX.shoot(); }
   bullets.forEach(b => b.y -= 680*dt);
   bullets = bullets.filter(b => b.y > -20);
 
-  // Spawn enemies
+  // Space Billionaire every 35 seconds
+  bossT -= dt;
+  if (bossT <= 0 && !boss){ bossT = 35; spawnBoss(); }
+  if (banner > 0) banner -= dt;
+  if (boss){
+    const B = boss;
+    B.t += dt; B.life -= dt;
+    if (B.hitT > 0) B.hitT -= dt;
+    if (B.life <= 0) B.leaving = true;
+    if (B.leaving){
+      B.y -= 320*dt;
+      if (B.y < -120) boss = null; // got away: no penalty
+    } else {
+      const baseY = H*0.2;
+      B.y += ((baseY + Math.sin(B.t*3.2)*50) - B.y) * Math.min(1, dt*4);
+      B.x += B.vx*dt;
+      if (B.x < B.w/2){ B.x = B.w/2; B.vx = Math.abs(B.vx); }
+      if (B.x > W - B.w/2){ B.x = W - B.w/2; B.vx = -Math.abs(B.vx); }
+      if (Math.random() < dt*1.5) B.vx *= -1; // scatters
+    }
+    if (boss){
+      for (const b of bullets){
+        if (!b.dead && B.hp > 0 && hit(b, B)){
+          b.dead = true; B.hp--; B.hitT = 0.12;
+          if (B.hp <= 0){
+            moveRyan(30, B.x, B.y);
+            score += 2000;
+            boom(B.x, B.y, '#ffd400', 40); boom(B.x, B.y, '#18c964', 30);
+            SFX.bigBoom();
+            boss = null;
+            break;
+          } else SFX.tink();
+        }
+      }
+    }
+  }
+
+  // Spawn red candles and FUD boxes
   spawnT -= dt;
   if (spawnT <= 0){
-    spawnT = 0.9 - lvl*0.6 + Math.random()*0.3;
-    if (Math.random() < 0.25 + lvl*0.15){
+    spawnT = 1.0 - lvl*0.55 + Math.random()*0.35;
+    if (Math.random() < 0.3 + lvl*0.1){
       const t = FUD[Math.random()*FUD.length | 0];
       cx.font = 'bold 15px Arial';
       const w = cx.measureText(t).width + 20;
       foes.push({k:'fud', t, x:w/2 + Math.random()*(W-w), y:-20, w, h:28,
-        vy:90 + Math.random()*60 + lvl*120, vx:(Math.random()-0.5)*90, hp:2});
+        vy:80 + Math.random()*50 + lvl*100, vx:(Math.random()-0.5)*90, hp:3, max:3});
     } else {
       const h = 30 + Math.random()*40;
       foes.push({k:'candle', x:20 + Math.random()*(W-40), y:-h, w:18, h,
-        vy:110 + Math.random()*80 + lvl*160, vx:0, hp:1});
+        vy:100 + Math.random()*70 + lvl*140, vx:0, hp:1, max:1});
     }
   }
 
   // Spawn green candles
   goodT -= dt;
   if (goodT <= 0){
-    goodT = 5 + Math.random()*5;
+    goodT = 3 + Math.random()*3;
     goods.push({x:20 + Math.random()*(W-40), y:-40, w:18, h:40});
   }
 
@@ -404,47 +579,51 @@ function update(dt){
       if (!b.dead && f.hp > 0 && hit(b, f)){
         b.dead = true; f.hp--;
         if (f.hp <= 0){
-          price += f.k === 'fud' ? 5 : 2;
-          score += f.k === 'fud' ? 250 : 100;
-          boom(f.x, f.y, f.k === 'fud' ? '#ffd400' : '#ff3b3b', 14);
-        }
+          if (f.k === 'fud'){ moveRyan(10, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
+          else { moveTsla(-10, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
+          SFX.boom();
+        } else SFX.tink();
       }
     }
-    if (f.hp > 0 && P.inv <= 0 && hit(f, {x:P.x, y:P.y, w:24, h:40})){
-      f.hp = 0; lives--; P.inv = 1.5; flash = 0.3;
+    if (f.hp > 0 && P.inv <= 0 && hit(f, player)){
+      f.hp = 0; lives--; P.inv = 1.5; flash = 0.35;
       boom(P.x, P.y, '#fff', 24);
+      SFX.hurt();
     }
     if (f.hp > 0 && f.y - f.h/2 > H){
-      f.hp = 0; price -= f.k === 'fud' ? 8 : 4; flash = 0.15;
+      f.hp = 0; flash = 0.15;
+      if (f.k === 'fud'){ moveRyan(-10); SFX.bad(); }
+      else { moveTsla(10); SFX.tslaUp(); }
     }
   }
   foes = foes.filter(f => f.hp > 0);
   bullets = bullets.filter(b => !b.dead);
 
-  // Green candles
+  // Green candles: fly into them, bullets pass through
   for (const g of goods){
     g.y += 130*dt;
     if (!g.got && hit(g, {x:P.x, y:P.y, w:28, h:44})){
-      g.got = true; price += 15; score += 500; boom(g.x, g.y, '#18c964', 18);
+      g.got = true; moveRyan(10, g.x, g.y); score += 500;
+      boom(g.x, g.y, '#18c964', 18); SFX.pickup();
+    } else if (!g.got && g.y - g.h/2 > H){
+      g.got = true; moveRyan(-10); SFX.bad();
     }
   }
-  goods = goods.filter(g => !g.got && g.y < H + 50);
+  goods = goods.filter(g => !g.got);
 
-  // Particles
+  // Particles, floating text, HUD pops
   parts.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt; });
   parts = parts.filter(p => p.life > 0);
+  texts.forEach(t => { t.y -= 50*dt; t.life -= dt; });
+  texts = texts.filter(t => t.life > 0);
+  pops.forEach(p => p.life -= dt);
+  pops = pops.filter(p => p.life > 0);
 
   // Stars
   stars.forEach(s => { s.y += s.s*40*dt; if (s.y > H) { s.y = 0; s.x = Math.random()*W; } });
 
-  // Price history for the background chart
-  histT -= dt;
-  if (histT <= 0){ histT = 0.25; lastPrice = hist[hist.length-1]; hist.push(price); if (hist.length > 80) hist.shift(); }
-
-  livePct = perfPct(score);
-
   if (flash > 0) flash -= dt;
-  if (lives <= 0 || price <= 0) gameOver();
+  if (lives <= 0) gameOver();
 }
 
 function drawShip(x, y){
@@ -459,6 +638,31 @@ function drawShip(x, y){
   cx.fillStyle = '#3af';
   cx.beginPath(); cx.arc(0,-4,5,0,Math.PI*2); cx.fill();
   cx.restore();
+}
+
+/* Original cartoon "Space Billionaire" in a flying saucer */
+function drawBoss(B){
+  cx.save(); cx.translate(B.x, B.y);
+  cx.fillStyle = '#18c964'; cx.font = 'bold 14px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) cx.fillText('$', (Math.random()-0.5)*40, 30 + Math.random()*16);
+  cx.fillStyle = B.hitT > 0 ? '#fff' : '#9aa4b2';
+  cx.beginPath(); cx.ellipse(0, 12, 48, 14, 0, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = '#ffd400';
+  for (let i = -2; i <= 2; i++){ cx.beginPath(); cx.arc(i*18, 14, 3, 0, Math.PI*2); cx.fill(); }
+  cx.fillStyle = 'rgba(120,200,255,.35)';
+  cx.beginPath(); cx.arc(0, 2, 26, Math.PI, 0); cx.fill();
+  cx.fillStyle = '#f2c79a';
+  cx.beginPath(); cx.arc(0, -6, 15, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = '#3b2a1a';
+  cx.beginPath(); cx.moveTo(-15,-10); cx.lineTo(-10,-26); cx.lineTo(-4,-17); cx.lineTo(2,-28); cx.lineTo(7,-17); cx.lineTo(14,-25); cx.lineTo(15,-10); cx.fill();
+  cx.fillStyle = '#000';
+  cx.fillRect(-12, -10, 10, 6); cx.fillRect(2, -10, 10, 6); cx.fillRect(-2, -9, 4, 2);
+  cx.strokeStyle = '#000'; cx.lineWidth = 2;
+  cx.beginPath(); cx.arc(0, -1, 7, 0.15*Math.PI, 0.85*Math.PI); cx.stroke();
+  cx.restore();
+  const bw = 70;
+  cx.fillStyle = '#300'; cx.fillRect(B.x - bw/2, B.y - 48, bw, 7);
+  cx.fillStyle = '#ffd400'; cx.fillRect(B.x - bw/2, B.y - 48, bw * B.hp / 5, 7);
 }
 
 function drawCandle(x, y, w, h, col){
@@ -481,30 +685,20 @@ function drawIdle(){
 function draw(){
   drawBg();
 
-  // Faint price chart in the background
-  if (hist.length > 1){
-    const mx = Math.max(...hist), mn = Math.min(...hist), rng = Math.max(mx - mn, 1);
-    cx.strokeStyle = price >= hist[0] ? '#18c96433' : '#ff3b3b33';
-    cx.lineWidth = 3; cx.beginPath();
-    hist.forEach((v, i) => {
-      const x = i / 79 * W, y = H*0.65 - (v - mn) / rng * H*0.4;
-      i ? cx.lineTo(x, y) : cx.moveTo(x, y);
-    });
-    cx.stroke();
-  }
-
   goods.forEach(g => drawCandle(g.x, g.y, g.w, g.h, '#18c964'));
 
   foes.forEach(f => {
     if (f.k === 'candle') drawCandle(f.x, f.y, f.w, f.h, '#ff3b3b');
     else {
-      cx.fillStyle = '#ffd400';
+      cx.fillStyle = f.hp === 3 ? '#ffd400' : f.hp === 2 ? '#ffb000' : '#ff8000';
       cx.fillRect(f.x - f.w/2, f.y - f.h/2, f.w, f.h);
       cx.fillStyle = '#000'; cx.font = 'bold 15px Arial';
       cx.textAlign = 'center'; cx.textBaseline = 'middle';
       cx.fillText(f.t, f.x, f.y + 1);
     }
   });
+
+  if (boss) drawBoss(boss);
 
   cx.fillStyle = '#7df9ff';
   bullets.forEach(b => cx.fillRect(b.x - 2, b.y - 7, 4, 14));
@@ -514,34 +708,55 @@ function draw(){
   parts.forEach(p => { cx.globalAlpha = p.life / 0.6; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, 3, 3); });
   cx.globalAlpha = 1;
 
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 15px Arial';
+  texts.forEach(t => { cx.globalAlpha = Math.max(t.life, 0); cx.fillStyle = t.c; cx.fillText(t.t, t.x, t.y); });
+  cx.globalAlpha = 1;
+
   if (flash > 0){ cx.fillStyle = 'rgba(255,0,0,' + flash + ')'; cx.fillRect(0, 0, W, H); }
 
+  if (banner > 0 && Math.floor(banner * 4) % 2){
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.font = '900 ' + Math.min(26, W/16) + 'px Arial'; cx.fillStyle = '#ffd400';
+    cx.fillText('🚨 SPACE BILLIONAIRE INBOUND 🚨', W/2, H*0.42);
+  }
+
   // HUD: TSLA vs $RYAN
-  const up = price >= lastPrice;
   cx.textBaseline = 'top';
+  const tPct = (tsla / TSLA0 - 1) * 100;
+  const rPct = (ryan / ryanStart - 1) * 100;
 
-  // Left: TSLA
   cx.textAlign = 'left';
-  cx.font = 'bold 20px Arial'; cx.fillStyle = up ? '#18c964' : '#ff3b3b';
-  cx.fillText('TSLA $' + price.toFixed(2) + (up ? ' ▲' : ' ▼'), 12, 12);
+  cx.font = 'bold 18px Arial'; cx.fillStyle = '#fff';
+  cx.fillText('TSLA $' + tsla.toFixed(2), 12, 10);
+  cx.font = 'bold 15px Arial'; cx.fillStyle = tPct >= 0 ? '#18c964' : '#ff3b3b';
+  cx.fillText(pctLabel(tPct), 12, 32);
 
-  // Middle: VS
+  cx.textAlign = 'right';
+  cx.font = 'bold 18px Arial'; cx.fillStyle = '#ffd400';
+  cx.fillText('$RYAN $' + fmtR(ryan), W - 12, 10);
+  cx.font = 'bold 15px Arial'; cx.fillStyle = rPct >= 0 ? '#18c964' : '#ff3b3b';
+  cx.fillText(pctLabel(rPct), W - 12, 32);
+
+  // +/- pops under each side
+  cx.font = '900 16px Arial';
+  const L = pops.filter(q => q.side === 'L'), R = pops.filter(q => q.side === 'R');
+  [[L, 'left', 12], [R, 'right', W - 12]].forEach(([list, al, x]) => {
+    list.slice(-3).forEach((p, idx) => {
+      cx.globalAlpha = Math.min(1, p.life);
+      cx.fillStyle = p.c; cx.textAlign = al;
+      cx.fillText(p.t, x, 58 + idx*18 - (1.3 - p.life) * 6);
+    });
+  });
+  cx.globalAlpha = 1;
+
+  // Middle: VS, score, lives
   cx.textAlign = 'center';
   cx.font = '900 16px Arial'; cx.fillStyle = '#fff';
-  cx.fillText('VS', W/2, 15);
-
-  // Right: $RYAN
-  cx.textAlign = 'right';
-  cx.font = 'bold 20px Arial'; cx.fillStyle = '#ffd400';
-  cx.fillText('$RYAN ▲ +' + livePct.toLocaleString('en-US') + '%', W - 12, 12);
-  cx.font = 'bold 13px Arial'; cx.fillStyle = '#ffd400aa';
-  cx.fillText('1 $RYAN = $' + fmtR(ryanPrice), W - 12, 38);
-
-  // Score and lives under TSLA
-  cx.textAlign = 'left';
-  cx.font = 'bold 16px Arial'; cx.fillStyle = '#fff';
-  cx.fillText('Score ' + Math.floor(score).toLocaleString(), 12, 40);
-  cx.fillText('🚀'.repeat(Math.max(lives, 0)), 12, 62);
+  cx.fillText('VS', W/2, 12);
+  cx.font = 'bold 13px Arial'; cx.fillStyle = '#ccc';
+  cx.fillText(Math.floor(score).toLocaleString(), W/2, 32);
+  cx.font = '14px Arial';
+  cx.fillText('🚀'.repeat(Math.max(lives, 0)), W/2, 50);
 }
 </script>
 </body>
