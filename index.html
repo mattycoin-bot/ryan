@@ -35,28 +35,25 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 /* Game */
 #game{background:#05070d}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.overlay{position:absolute;inset:0;display:flex;background:rgba(0,0,0,.82);padding:20px 20px 64px;z-index:4;overflow-y:auto}
+.overlay{position:absolute;inset:0;display:flex;background:rgba(0,0,0,.82);padding:14px 16px 56px;z-index:4;overflow-y:auto}
 .overlay.hide{display:none}
-.ovin{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
-.overlay h1{font-size:clamp(28px,8vw,54px);color:#18c964}
-.overlay p{color:#ddd;max-width:460px;line-height:1.5;font-size:15px}
-.rules{color:#ddd;max-width:460px;font-size:14px;line-height:1.5;text-align:left;list-style:none}
-.rules li{margin:3px 0}
+.ovin{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.overlay h1{font-size:clamp(26px,7vw,46px);color:#18c964}
+.overlay p{color:#ddd;max-width:460px;line-height:1.4;font-size:15px}
+.rules{color:#ddd;max-width:460px;font-size:14px;line-height:1.4;text-align:left;list-style:none}
+.rules li{margin:2px 0}
 .btn{background:#18c964;color:#000;border:0;font-weight:900;font-size:22px;padding:14px 30px;border-radius:12px;cursor:pointer}
+#coinBtn{font-size:16px;padding:10px 20px}
 .btn.alt{background:#333;color:#fff;font-size:14px;padding:8px 14px;opacity:.85}
 #backBtn{position:absolute;bottom:10px;right:10px;z-index:5}
 #muteBtn{position:absolute;bottom:10px;left:10px;z-index:5}
 
 /* Ryan coin slot */
-.slot{width:90px;height:14px;background:#111;border:3px solid #555;border-radius:4px;position:relative;margin-top:66px}
-.coin{position:absolute;left:50%;top:-66px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:3px solid #7a5200;color:#5a3a00;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #f5b40088}
-.coin.drop{animation:drop .7s ease-in forwards}
-@keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
-.credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
-#startBtn{display:none}
-.mission{display:none;background:rgba(24,201,100,.10);border:2px solid #18c964;border-radius:12px;padding:10px 20px;font-weight:900;font-size:19px;color:#fff;letter-spacing:.5px;box-shadow:0 0 18px rgba(24,201,100,.25);animation:pulse2 1.6s ease-in-out infinite}
-.mission small{font-size:14px;color:#9fe8c0;font-weight:700}
-@keyframes pulse2{50%{transform:scale(1.03);box-shadow:0 0 28px rgba(24,201,100,.45)}}
+.slot{width:60px;height:10px;background:#111;border:2px solid #555;border-radius:3px;position:relative;margin-top:42px}
+.coin{position:absolute;left:50%;top:-42px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:2px solid #7a5200;color:#5a3a00;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px #f5b40088}
+.coin.drop{animation:drop .6s ease-in forwards}
+@keyframes drop{60%{transform:translateY(32px)}100%{transform:translateY(42px) scaleX(.15);opacity:0}}
+.credit{font-family:monospace;color:#ffd400;font-size:14px;letter-spacing:2px}
 .rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
 </style>
 </head>
@@ -91,23 +88,18 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
   <div class="overlay" id="ov">
     <div class="ovin">
       <h1 id="ovTitle">PUMP $RYAN 🚀</h1>
-      <p id="ovText">🎯 <b>YOUR MISSION: BANKRUPT TESLA.</b><br>Shoot TSLA all the way down to <b>$0.00</b> to win, and pump $RYAN on the way.</p>
+      <p id="ovText">🎯 <b>Bankrupt Tesla</b> (TSLA to $0.00) and pump $RYAN.</p>
       <ul class="rules" id="rules">
-        <li>🟥 <b>Shoot red candles</b> to sink TSLA. Miss one and it climbs.</li>
-        <li>🟩 <b>Fly into green candles</b> to pump $RYAN. Don't shoot them or miss them.</li>
-        <li>🟨 <b>FUD boxes</b> take 3 shots. Blast them to pump $RYAN.</li>
-        <li>🚨 <b>Flashing blockers: DON'T crash into them!</b> The parachuting Government Bailout, diving Space Launch, weaving Hovering Car and bobbing Reddit Post take a LOT of hits. Keep blasting to knock them back and destroy them for a big $RYAN pump. Let one get away and TSLA climbs.</li>
-        <li>🤑 <b>Space Billionaire:</b> big $RYAN pump if you take him down. Don't get distracted!</li>
-        <li>💥 3 lives. Survive to level up and 🔒 lock in your $RYAN price.</li>
-        <li>🧶 Lose all lives = <b>RUG PULL.</b></li>
-        <li>🎮 Drag your finger, or use arrow keys / WASD. You fire on your own.</li>
+        <li>🟥 Shoot red candles · 🟩 Fly into green ones</li>
+        <li>🟨 Blast FUD boxes &amp; the 🤑 Space Billionaire</li>
+        <li>🚨 Don't crash into flashing blockers</li>
+        <li>💥 3 lives · 🧶 lose them all = rug pull</li>
+        <li>🎮 Drag to move. You fire on your own.</li>
       </ul>
       <div class="rprice" id="rprice"></div>
       <div class="slot"><div class="coin" id="coin">R</div></div>
       <div class="credit" id="credit">CREDIT 0</div>
       <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
-      <div class="mission" id="mission">🎯 MISSION: BANKRUPT TESLA<br><small>Get TSLA to $0.00 to WIN</small></div>
-      <button class="btn" id="startBtn">START</button>
     </div>
   </div>
 </div>
@@ -360,9 +352,19 @@ $('playBtn').addEventListener('click', e => {
   show('game');
   resize();
   drawIdle();
+  introScreen();
   needCoin();
   $('ov').classList.remove('hide');
 });
+
+/* Short intro rules, shown every time you come in from the video */
+const INTRO_TITLE = $('ovTitle').textContent, INTRO_TEXT = $('ovText').innerHTML;
+function introScreen(){
+  $('ovTitle').textContent = INTRO_TITLE;
+  $('ovTitle').style.color = '';
+  $('ovText').innerHTML = INTRO_TEXT;
+  $('rules').style.display = '';
+}
 
 $('backBtn').addEventListener('click', () => {
   if (running && !rugging){
@@ -375,8 +377,6 @@ $('backBtn').addEventListener('click', () => {
   vid.play().catch(()=>{});
 });
 
-$('startBtn').addEventListener('click', start);
-
 /* ---------- Ryan coin slot ---------- */
 function showRyan(){
   $('rprice').textContent = '1 $RYAN = $' + fmtR(ryanPrice) + (lastPct === null ? '' : ' ' + pctLabel(lastPct));
@@ -387,8 +387,6 @@ function needCoin(){
   c.classList.remove('drop'); void c.offsetWidth;
   $('credit').textContent = 'CREDIT 0';
   $('coinBtn').style.display = 'inline-block';
-  $('startBtn').style.display = 'none';
-  $('mission').style.display = 'none';
   showRyan();
 }
 
@@ -401,10 +399,8 @@ $('coinBtn').addEventListener('click', () => {
     coinsIn++;
     try { localStorage.setItem('ryanCoins', coinsIn); } catch(e) {}
     $('credit').textContent = 'CREDIT 1 · COINS IN: ' + coinsIn;
-    $('mission').style.display = 'block';
-    $('rules').style.display = 'none'; // make room so START is easy to see
-    $('startBtn').style.display = 'inline-block';
-  }, 700);
+    setTimeout(start, 250); // coin goes in, game starts right away
+  }, 600);
 });
 
 /* ---------- Game ---------- */
@@ -548,7 +544,6 @@ function gameOver(){
     '<br>Reached level ' + level + ' · Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
     '<br><br>Insert another Ryan Coin to buy the dip.';
   $('rules').style.display = 'none';
-  $('startBtn').textContent = 'BUY THE DIP (PLAY AGAIN)';
   needCoin();
   $('ov').classList.remove('hide');
 }
@@ -576,7 +571,6 @@ function win(){
     '<br>Reached level ' + level + ' · Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
     '<br><br>Insert another Ryan Coin to play again.';
   $('rules').style.display = 'none';
-  $('startBtn').textContent = 'PLAY AGAIN';
   needCoin();
   $('ov').classList.remove('hide');
 }
