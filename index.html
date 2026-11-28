@@ -42,18 +42,16 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 .overlay p{color:#ddd;max-width:460px;line-height:1.4;font-size:15px}
 .rules{color:#ddd;max-width:460px;font-size:14px;line-height:1.4;text-align:left;list-style:none}
 .rules li{margin:2px 0}
-.btn{background:#18c964;color:#000;border:0;font-weight:900;font-size:22px;padding:14px 30px;border-radius:12px;cursor:pointer}
-#coinBtn{font-size:16px;padding:10px 20px}
-.btn.alt{background:#333;color:#fff;font-size:14px;padding:8px 14px;opacity:.85}
+.btn{background:#18c964;color:#000;border:0;font-weight:900;font-size:22px;padding:14px 30px;border-radius:12px;cursor:pointer}.btn.alt{background:#333;color:#fff;font-size:14px;padding:8px 14px;opacity:.85}
 #backBtn{position:absolute;bottom:10px;right:10px;z-index:5}
 #muteBtn{position:absolute;bottom:10px;left:10px;z-index:5}
 
 /* Ryan coin slot */
-.slot{width:60px;height:10px;background:#111;border:2px solid #555;border-radius:3px;position:relative;margin-top:42px}
-.coin{position:absolute;left:50%;top:-42px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:2px solid #7a5200;color:#5a3a00;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px #f5b40088}
-.coin.drop{animation:drop .6s ease-in forwards}
-@keyframes drop{60%{transform:translateY(32px)}100%{transform:translateY(42px) scaleX(.15);opacity:0}}
-.credit{font-family:monospace;color:#ffd400;font-size:14px;letter-spacing:2px}
+.slot{width:90px;height:14px;background:#111;border:3px solid #555;border-radius:4px;position:relative;margin-top:66px}
+.coin{position:absolute;left:50%;top:-66px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a0,#f5b400 55%,#a06b00);border:3px solid #7a5200;color:#5a3a00;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #f5b40088}
+.coin.drop{animation:drop .7s ease-in forwards}
+@keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
+.credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
 .rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
 </style>
 </head>
@@ -400,7 +398,7 @@ $('coinBtn').addEventListener('click', () => {
     try { localStorage.setItem('ryanCoins', coinsIn); } catch(e) {}
     $('credit').textContent = 'CREDIT 1 · COINS IN: ' + coinsIn;
     setTimeout(start, 250); // coin goes in, game starts right away
-  }, 600);
+  }, 700);
 });
 
 /* ---------- Game ---------- */
