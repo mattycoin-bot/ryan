@@ -91,6 +91,7 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
         <li>🟥 Shoot red candles · 🟩 Fly into green ones</li>
         <li>🟨 Blast FUD boxes &amp; the 🤑 Space Billionaire</li>
         <li>🚨 Don't crash into flashing blockers</li>
+        <li>🟪 Fly into a flashing FREE LIFE to grab it</li>
         <li>💥 3 lives · 🧶 lose them all = rug pull</li>
         <li>🎮 Drag to move. You fire on your own.</li>
       </ul>
@@ -436,7 +437,7 @@ const RUG_PULL = 0.5;       // game over: $RYAN −50%
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS'];
 let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
 let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
-let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0;
+let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0, lifeDue = false, lifeDrop = null;
 let blocks = [], blockT = BLOCK_EVERY, blockIdx = 0;
 let rugging = false, rugAge = 0, rugPct = 0, rugBefore = 0, rugSaved = false, shipX = 0, shipY = 0;
 let running = false, last = 0;
@@ -459,6 +460,7 @@ function reset(){
   stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
   tsla = TSLA0; ryan = ryanPrice; ryanStart = ryanPrice;
   lives = 3; score = 0;
+  lifeDue = false; lifeDrop = null;
   spawnT = 0.8; goodT = 3; fireT = 0; bossT = BOSS_EVERY; elapsed = 0; flash = 0;
   level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0;
   rugging = false; rugAge = 0;
@@ -508,6 +510,7 @@ function levelUp(){
   floor = ryan;
   saveRyan(floor, (floor / ryanStart - 1) * 100);
   lvlBanner = 3.2;
+  lifeDue = (level % 2 === 0);   // a FREE LIFE pickup drops once every two levels (levels 2, 4, 6...)
   STEP = 60 / (150 * Math.pow(1.04, level - 1)) / 4; // music speeds up a little too
   SFX.levelUp();
   score += 1000 * level;
@@ -779,6 +782,22 @@ function update(dt){
   }
   goods = goods.filter(g => !g.got);
 
+  // FREE LIFE pickup: drops halfway through every second level. Fly into it; bullets pass through.
+  if (lifeDue && !lifeDrop && levelT <= LEVEL_TIME / 2){
+    lifeDue = false;
+    lifeDrop = {x:50 + Math.random()*(W-100), y:-30, w:96, h:30, vy:110 * spd, t:0};
+  }
+  if (lifeDrop){
+    const L = lifeDrop;
+    L.t += dt; L.y += L.vy*dt;
+    if (hit(L, {x:P.x, y:P.y, w:28, h:44})){
+      lives++; score += 1000;
+      boom(L.x, L.y, '#c77dff', 26); SFX.pickup();
+      texts.push({x:L.x, y:L.y, t:'🚀 +1 LIFE!', c:'#c77dff', life:1.4});
+      lifeDrop = null;
+    } else if (L.y - L.h/2 > H) lifeDrop = null;   // missed it: no penalty
+  }
+
   // Blockers: one every 30 seconds, taking turns
   blockT -= dt;
   if (blockT <= 0){ blockT = BLOCK_EVERY; spawnBlocker(spd); }
@@ -1031,6 +1050,19 @@ function draw(){
   });
 
   if (boss) drawBoss(boss);
+
+  if (lifeDrop){
+    const L = lifeDrop, on = Math.floor(L.t * 6) % 2;
+    cx.save();
+    cx.shadowColor = '#c77dff'; cx.shadowBlur = on ? 24 : 8;
+    cx.fillStyle = on ? '#b14dff' : '#6a1fb0';
+    cx.beginPath(); cx.roundRect ? cx.roundRect(L.x - L.w/2, L.y - L.h/2, L.w, L.h, 8) : cx.rect(L.x - L.w/2, L.y - L.h/2, L.w, L.h); cx.fill();
+    cx.shadowBlur = 0; cx.lineWidth = 2; cx.strokeStyle = '#fff'; cx.stroke();
+    cx.fillStyle = '#fff'; cx.font = '900 14px Arial';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText('FREE LIFE', L.x, L.y + 1);
+    cx.restore();
+  }
 
   blocks.forEach(drawBlocker);
 
