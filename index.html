@@ -108,27 +108,37 @@ const $ = id => document.getElementById(id);
 /* ---------- Saved Ryan coin stats ---------- */
 let ryanPrice = 0.0069, coinsIn = 0, lastPct = null;
 try {
-  ryanPrice = +localStorage.getItem('ryanPrice2') || 0.0069;
+  ryanPrice = +localStorage.getItem('ryanPrice3') || 0.0069;
   coinsIn = +localStorage.getItem('ryanCoins') || 0;
-  const p = localStorage.getItem('ryanLastPct');
+  const p = localStorage.getItem('ryanLastPct3');
   if (p !== null) lastPct = +p;
 } catch(e) {}
 
 function saveRyan(price, pct){
   try {
-    localStorage.setItem('ryanPrice2', price);
-    if (pct !== undefined) localStorage.setItem('ryanLastPct', pct);
+    localStorage.setItem('ryanPrice3', price);
+    if (pct !== undefined) localStorage.setItem('ryanLastPct3', pct);
   } catch(e) {}
 }
 
 function fmtR(p){
   if (p < 0.01) return p.toFixed(6);
   if (p < 1) return p.toFixed(4);
-  return p.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  if (p < 1000) return p.toFixed(2);
+  return big(p);
+}
+/* Short form for big numbers so they never run over the screen: 1.25K, 3.4M, 2.1B, 7.8T */
+function big(n){
+  const u = [[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+  for (const [v, s] of u) if (Math.abs(n) >= v){
+    const x = n / v;
+    return (Math.abs(x) >= 1000 ? Math.round(x).toLocaleString('en-US') : x.toFixed(Math.abs(x) < 10 ? 2 : 1)) + s;
+  }
+  return Math.round(n).toLocaleString('en-US');
 }
 function pctLabel(p){
   const r = Math.round(p);
-  return (r >= 0 ? '▲ +' : '▼ ') + r.toLocaleString('en-US') + '%';
+  return (r >= 0 ? '▲ +' : '▼ ') + big(r) + '%';
 }
 function pctShort(p){
   const r = Math.round(Math.abs(p) * 10) / 10;   // keeps 3.5%, 7.5%, 13.2%
@@ -585,8 +595,10 @@ function moveTsla(pct, x, y){
   addPop('L', pct);
   if (x !== undefined) floatText(x, y, 'TSLA', pct);
 }
+const RYAN_GAIN = 0.5;  // every $RYAN pump is half its old size so the price doesn't run away
 function moveRyan(pct, x, y){
-  ryan = Math.max(0.000001, ryan * (1 + pct/100));
+  if (pct > 0) pct *= RYAN_GAIN;
+  ryan =Math.max(0.000001, ryan * (1 + pct/100));
   addPop('R', pct);
   if (x !== undefined) floatText(x, y, '$RYAN', pct);
 }
