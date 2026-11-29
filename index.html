@@ -611,7 +611,7 @@ function moveTsla(pct, x, y){
   addPop('L', pct);
   if (x !== undefined) floatText(x, y, 'TSLA', pct);
 }
-const RYAN_GAIN = 0.55; // $RYAN pumps are 55% of their original size: a steady climb that won't run away
+const RYAN_GAIN = 0.62; // $RYAN pumps are 62% of their original size: just a touch slower than 65%
 function moveRyan(pct, x, y){
   if (pct > 0) pct *= RYAN_GAIN;
   ryan =Math.max(0.000001, ryan * (1 + pct/100));
