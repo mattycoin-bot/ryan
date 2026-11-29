@@ -109,16 +109,16 @@ const $ = id => document.getElementById(id);
 /* ---------- Saved Ryan coin stats ---------- */
 let ryanPrice = 0.0069, coinsIn = 0, lastPct = null;
 try {
-  ryanPrice = +localStorage.getItem('ryanPrice3') || 0.0069;
+  ryanPrice = +localStorage.getItem('ryanPrice4') || 0.0069;
   coinsIn = +localStorage.getItem('ryanCoins') || 0;
-  const p = localStorage.getItem('ryanLastPct3');
+  const p = localStorage.getItem('ryanLastPct4');
   if (p !== null) lastPct = +p;
 } catch(e) {}
 
 function saveRyan(price, pct){
   try {
-    localStorage.setItem('ryanPrice3', price);
-    if (pct !== undefined) localStorage.setItem('ryanLastPct3', pct);
+    localStorage.setItem('ryanPrice4', price);
+    if (pct !== undefined) localStorage.setItem('ryanLastPct4', pct);
   } catch(e) {}
 }
 
@@ -598,7 +598,7 @@ function moveTsla(pct, x, y){
   addPop('L', pct);
   if (x !== undefined) floatText(x, y, 'TSLA', pct);
 }
-const RYAN_GAIN = 0.5;  // every $RYAN pump is half its old size so the price doesn't run away
+const RYAN_GAIN = 0.65; // $RYAN pumps are 65% of their original size: climbs a bit faster, but won't run away
 function moveRyan(pct, x, y){
   if (pct > 0) pct *= RYAN_GAIN;
   ryan =Math.max(0.000001, ryan * (1 + pct/100));
