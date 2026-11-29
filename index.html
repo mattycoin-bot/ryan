@@ -871,7 +871,7 @@ function update(dt){
         k.bump = Math.max(-320, Math.min(k.bump, 0) - BLOCK_KICK);
         if (k.hp <= 0){
           k.gone = true;
-          moveRyan(2.96, k.x, k.y, true);   // blocker destroyed: +2.96%
+          moveRyan(1.4, k.x, k.y, true);   // blocker destroyed: +1.4%
           moveTsla(-1.2);   // blocker destroyed: TSLA -1.2%
           score += 1500;
           boom(k.x, k.y, '#4da3ff', 36); boom(k.x, k.y, '#fff', 20);
