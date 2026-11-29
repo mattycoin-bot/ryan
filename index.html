@@ -728,6 +728,7 @@ function update(dt){
           b.dead = true; B.hp--; B.hitT = 0.12;
           if (B.hp <= 0){
             moveRyan(BOSS_PUMP, B.x, B.y, true);
+            moveTsla(-1);   // boss down: TSLA -1%
             score += 2000;
             boom(B.x, B.y, '#ffd400', 40); boom(B.x, B.y, '#18c964', 30);
             SFX.bigBoom();
