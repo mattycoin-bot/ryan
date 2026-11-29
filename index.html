@@ -772,8 +772,9 @@ function update(dt){
       if (!b.dead && f.hp > 0 && hit(b, f)){
         b.dead = true; f.hp--;
         if (f.hp <= 0){
-          if (f.k === 'fud'){ moveRyan(2.2, f.x, f.y, true); score += 250; boom(f.x, f.y, '#ffd400', 16); }
-          else { moveTsla(-2, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
+          if (f.k === 'fud'){ moveRyan(2, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
+          else { moveTsla(f.h >= 50 ? -2.2 : -2, f.x, f.y);   // big red candles -2.2%, small ones -2%
+            score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
           SFX.boom();
         } else SFX.tink();
       }
