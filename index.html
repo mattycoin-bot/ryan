@@ -713,7 +713,7 @@ function update(dt){
     if (B.life <= 0) B.leaving = true;
     if (B.leaving){
       B.y -= 320*dt;
-      if (B.y < -120) boss = null; // got away: no penalty
+      if (B.y < -120){ boss = null; moveTsla(10); SFX.tslaUp(); flash = 0.2; } // got away: TSLA +10%
     } else {
       const baseY = H*0.2;
       B.y += ((baseY + Math.sin(B.t*3.2)*50) - B.y) * Math.min(1, dt*4);
