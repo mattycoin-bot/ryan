@@ -460,7 +460,7 @@ function reset(){
   stars = Array.from({length:70}, () => ({x:Math.random()*W, y:Math.random()*H, s:Math.random()*2+0.5}));
   tsla = TSLA0; ryan = ryanPrice; ryanStart = ryanPrice;
   lives = 3; score = 0;
-  lifeDue = false; lifeDrop = null;
+  lifeDue = true; lifeDrop = null;   // level 1 gets one too
   spawnT = 0.8; goodT = 3; fireT = 0; bossT = BOSS_EVERY; elapsed = 0; flash = 0;
   level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0;
   rugging = false; rugAge = 0;
@@ -510,7 +510,7 @@ function levelUp(){
   floor = ryan;
   saveRyan(floor, (floor / ryanStart - 1) * 100);
   lvlBanner = 3.2;
-  lifeDue = (level % 2 === 0);   // a FREE LIFE pickup drops once every two levels (levels 2, 4, 6...)
+  lifeDue = true;   // a Diamond Hands FREE LIFE drops halfway through every level
   STEP = 60 / (150 * Math.pow(1.04, level - 1)) / 4; // music speeds up a little too
   SFX.levelUp();
   score += 1000 * level;
