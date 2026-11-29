@@ -25,6 +25,8 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 #tap .msg{position:absolute;top:44px;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:clamp(26px,7vw,56px);font-weight:900;line-height:1.2;text-shadow:0 0 12px #000,0 0 24px #000,0 3px 0 #000}
 #tap .msg small{display:block;font-size:.4em;font-weight:400;color:#ddd;margin-top:18px;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.3}}
+@keyframes flashWB{0%,49%{color:#fff;text-shadow:0 0 18px #fff}50%,100%{color:#2f7bff;text-shadow:0 0 18px #2f7bff}}
+.flashWB{animation:flashWB .5s steps(1) infinite}
 
 /* Video (sits under the ticker) */
 #vidScreen video{position:absolute;top:44px;left:0;width:100%;height:calc(100% - 44px);object-fit:contain;background:#000}
@@ -381,6 +383,7 @@ const INTRO_TITLE = $('ovTitle').textContent, INTRO_TEXT = $('ovText').innerHTML
 function introScreen(){
   $('ovTitle').textContent = INTRO_TITLE;
   $('ovTitle').style.color = '';
+  $('ovTitle').classList.remove('flashWB');
   $('ovText').innerHTML = INTRO_TEXT;
   $('rules').style.display = '';
 }
@@ -484,6 +487,10 @@ function reset(){
   STEP = 60 / 150 / 4;
 }
 
+/* Keep falling stuff away from the very left/right edges so it's reachable */
+function edge(){ return Math.max(30, W * 0.08); }
+function laneX(w){ const e = edge(); return e + w/2 + Math.random() * Math.max(1, W - 2*e - w); }
+
 function spawnBlocker(spd){
   const kind = blockIdx % BLOCKERS.length; blockIdx++;
   const label = BLOCKERS[kind];
@@ -491,18 +498,18 @@ function spawnBlocker(spd){
   const w = cx.measureText(label).width + (kind === 3 ? 52 : 22), h = 28;
   const k = {kind, label, w, h, t:0, gone:false, y:-40, hp:BLOCK_HP, hitT:0, bump:0};
   if (kind === 0){        // parachute, slow sway
-    k.x0 = w/2 + 45 + Math.random() * Math.max(1, W - w - 90);
+    k.x0 = Math.min(W - edge() - w/2 - 45, Math.max(edge() + w/2 + 45, laneX(w)));
     k.x = k.x0; k.vy = 45 * spd; k.y = -60;
   } else if (kind === 1){ // diagonal dive from one side
     const fromLeft = Math.random() < 0.5;
-    k.x = fromLeft ? w/2 : W - w/2;
+    k.x = fromLeft ? edge() + w/2 : W - edge() - w/2;
     k.vx = (fromLeft ? 1 : -1) * (90 + Math.random()*40) * spd;
     k.vy = 160 * spd;
   } else if (kind === 2){ // weaving car
     k.x0 = W/2 + (Math.random() - 0.5) * W * 0.2;
     k.x = k.x0; k.vy = 75 * spd;
   } else {                // Reddit post: bobs up and down (upvote / downvote) as it drops
-    k.x0 = w/2 + 20 + Math.random() * Math.max(1, W - w - 40);
+    k.x0 = Math.min(W - edge() - w/2 - 25, Math.max(edge() + w/2 + 25, laneX(w)));
     k.x = k.x0; k.vy = 60 * spd;
   }
   blocks.push(k);
@@ -558,7 +565,8 @@ function gameOver(){
   updateTicker();
   const tPct = (tsla / TSLA0 - 1) * 100;
   $('ovTitle').textContent = '🚨 TESLA GOT A TRUMP BAILOUT 🚨';
-  $('ovTitle').style.color = '#ff3b3b';
+  $('ovTitle').style.color = '';
+  $('ovTitle').classList.add('flashWB');   // flashes white and blue
   let rugLine;
   if (rugSaved && Math.round(rugPct) >= 0) rugLine = 'Your 🔒 lock saved $RYAN from the rug pull';
   else if (rugSaved) rugLine = 'The rug pull took ' + pctShort(rugPct) + ', but your 🔒 lock caught it';
@@ -589,6 +597,7 @@ function win(){
   draw();
   $('ovTitle').textContent = '🏆 YOU BANKRUPTED TESLA! 🏆';
   $('ovTitle').style.color = '#ffd400';
+  $('ovTitle').classList.remove('flashWB');
   $('ovText').innerHTML =
     'Congratulations! TSLA hit $0.00 📉' +
     '<div class="bailout">HOWEVER...<br>🚨 TRUMP BAILED OUT TESLA! 🚨</div>' +
@@ -738,11 +747,11 @@ function update(dt){
       const t = FUD[Math.random()*FUD.length | 0];
       cx.font = 'bold 15px Arial';
       const w = cx.measureText(t).width + 20;
-      foes.push({k:'fud', t, x:w/2 + Math.random()*(W-w), y:-20, w, h:28,
+      foes.push({k:'fud', t, x:laneX(w), y:-20, w, h:28,
         vy:(90 + Math.random()*50) * spd, vx:(Math.random()-0.5)*90, hp:3, max:3});
     } else {
       const h = 30 + Math.random()*40;
-      foes.push({k:'candle', x:20 + Math.random()*(W-40), y:-h, w:18, h,
+      foes.push({k:'candle', x:laneX(18), y:-h, w:18, h,
         vy:(120 + Math.random()*70) * spd, vx:0, hp:1, max:1});
     }
   }
@@ -751,19 +760,20 @@ function update(dt){
   goodT -= dt;
   if (goodT <= 0){
     goodT = (3 + Math.random()*3) / more;
-    goods.push({x:20 + Math.random()*(W-40), y:-40, w:18, h:40, vy:130 * spd});
+    goods.push({x:laneX(18), y:-40, w:18, h:40, vy:130 * spd});
   }
 
   // Enemies
   for (const f of foes){
     f.y += f.vy*dt; f.x += f.vx*dt;
-    if (f.x < f.w/2 || f.x > W - f.w/2) f.vx *= -1;
+    if (f.x < edge() + f.w/2){ f.x = edge() + f.w/2; f.vx = Math.abs(f.vx); }
+    if (f.x > W - edge() - f.w/2){ f.x = W - edge() - f.w/2; f.vx = -Math.abs(f.vx); }
     for (const b of bullets){
       if (!b.dead && f.hp > 0 && hit(b, f)){
         b.dead = true; f.hp--;
         if (f.hp <= 0){
-          if (f.k === 'fud'){ moveRyan(2, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
-          else { moveTsla(tsla <= 2 ? -10 : -2, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }   // under $2 a share, each red candle knocks TSLA down 10%
+          if (f.k === 'fud'){ moveRyan(2.2, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
+          else { moveTsla(-2, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
           SFX.boom();
         } else SFX.tink();
       }
@@ -805,6 +815,7 @@ function update(dt){
     const L = lifeDrop;
     L.t += dt; L.y += L.vy*dt;
     L.x = L.x0 + Math.sin(L.t * 3) * Math.min(90, W*0.22);   // zigzags on the way down
+    L.x = Math.max(edge() + L.w/2, Math.min(W - edge() - L.w/2, L.x));
     if (hit(L, {x:P.x, y:P.y, w:28, h:44})){
       lives++; score += 1000;
       boom(L.x, L.y, '#c77dff', 26); SFX.pickup();
@@ -823,8 +834,8 @@ function update(dt){
       k.x = k.x0 + Math.sin(k.t*2) * 45;
     } else if (k.kind === 1){     // Space Launch: fast diagonal dive
       k.y += k.vy*dt; k.x += k.vx*dt;
-      if (k.x < k.w/2){ k.x = k.w/2; k.vx = Math.abs(k.vx); }
-      if (k.x > W - k.w/2){ k.x = W - k.w/2; k.vx = -Math.abs(k.vx); }
+      if (k.x < edge() + k.w/2){ k.x = edge() + k.w/2; k.vx = Math.abs(k.vx); }
+      if (k.x > W - edge() - k.w/2){ k.x = W - edge() - k.w/2; k.vx = -Math.abs(k.vx); }
     } else if (k.kind === 2){     // Hovering Car: weaves back and forth
       k.y += k.vy*dt;
       k.x = k.x0 + Math.sin(k.t*2.5) * Math.min(100, W*0.28);
@@ -832,7 +843,7 @@ function update(dt){
       k.y += (k.vy + Math.cos(k.t*3) * 110) * dt;
       k.x = k.x0 + Math.sin(k.t*1.2) * 25;
     }
-    k.x = Math.max(k.w/2, Math.min(W - k.w/2, k.x));
+    k.x = Math.max(edge() + k.w/2, Math.min(W - edge() - k.w/2, k.x));
     if (k.hitT > 0) k.hitT -= dt;
     // Bounce: hits kick it upward, then it settles back to falling
     if (k.bump < 0){
