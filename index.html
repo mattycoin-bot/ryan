@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Ryan's Pick of the Week</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -366,7 +369,19 @@ function show(id){
 const vid = $('vid');
 let btnTimer = null;
 
+/* Go full screen on the first tap (works on Android/desktop; iPhone Safari doesn't allow it for web pages) */
+function goFull(){
+  const d = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  try {
+    const f = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (f){ const p = f.call(d, {navigationUI:'hide'}); if (p && p.catch) p.catch(()=>{}); }
+  } catch(e) {}
+}
+document.addEventListener('fullscreenchange', () => { if ($('game').classList.contains('on')) resize(); });
+
 $('tap').addEventListener('click', () => {
+  goFull();
   show('vidScreen');
   vid.play().catch(()=>{});
 });
@@ -377,6 +392,7 @@ vid.addEventListener('playing', () => {
 
 $('playBtn').addEventListener('click', e => {
   e.preventDefault();
+  goFull();
   vid.pause();
   show('game');
   resize();
