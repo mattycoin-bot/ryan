@@ -121,16 +121,16 @@ const $ = id => document.getElementById(id);
 /* ---------- Saved Ryan coin stats ---------- */
 let ryanPrice = 0.0069, coinsIn = 0, lastPct = null;
 try {
-  ryanPrice = +localStorage.getItem('ryanPrice4') || 0.0069;
+  ryanPrice = +localStorage.getItem('ryanPrice5') || 0.0069;
   coinsIn = +localStorage.getItem('ryanCoins') || 0;
-  const p = localStorage.getItem('ryanLastPct4');
+  const p = localStorage.getItem('ryanLastPct5');
   if (p !== null) lastPct = +p;
 } catch(e) {}
 
 function saveRyan(price, pct){
   try {
-    localStorage.setItem('ryanPrice4', price);
-    if (pct !== undefined) localStorage.setItem('ryanLastPct4', pct);
+    localStorage.setItem('ryanPrice5', price);
+    if (pct !== undefined) localStorage.setItem('ryanLastPct5', pct);
   } catch(e) {}
 }
 
