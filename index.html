@@ -53,6 +53,12 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 @keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
 .credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
 .rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
+/* Insert coin: everything else disappears, a big coin drops into the slot, LOADING... */
+#loading{display:none;font-family:monospace;font-weight:900;font-size:28px;color:#ffd400;letter-spacing:4px;margin-top:22px;animation:blink 0.8s infinite}
+.overlay.loading #ovTitle,.overlay.loading #ovText,.overlay.loading #rules,.overlay.loading #rprice,.overlay.loading #coinBtn{display:none!important}
+.overlay.loading #loading{display:block}
+.overlay.loading .slot{transform:scale(2.4);margin:150px 0 40px}
+.overlay.loading .credit{margin-top:10px;font-size:20px}
 </style>
 </head>
 <body>
@@ -99,6 +105,7 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
       <div class="slot"><div class="coin" id="coin">R</div></div>
       <div class="credit" id="credit">CREDIT 0</div>
       <button class="btn" id="coinBtn">INSERT RYAN COIN 🪙</button>
+      <div id="loading">LOADING...</div>
     </div>
   </div>
 </div>
@@ -402,14 +409,18 @@ function needCoin(){
 $('coinBtn').addEventListener('click', () => {
   audio(); // unlocks sound on phones
   $('coinBtn').style.display = 'none';
-  $('coin').classList.add('drop');
+  $('ov').classList.add('loading');          // hide the rules, show a big coin + LOADING...
+  setTimeout(() => $('coin').classList.add('drop'), 300);
   setTimeout(() => {
     SFX.coin();
     coinsIn++;
     try { localStorage.setItem('ryanCoins', coinsIn); } catch(e) {}
-    $('credit').textContent = 'CREDIT 1 · COINS IN: ' + coinsIn;
-    setTimeout(start, 250); // coin goes in, game starts right away
-  }, 700);
+    $('credit').textContent = 'CREDIT 1';
+  }, 1000);
+  setTimeout(() => {                          // about 2 seconds, then straight into the game
+    $('ov').classList.remove('loading');
+    start();
+  }, 2400);
 });
 
 /* ---------- Game ---------- */
