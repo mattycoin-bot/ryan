@@ -442,7 +442,7 @@ const TSLA0 = 420.69;
 const LEVEL_TIME = 90;   // seconds per level (two bosses)
 const BOSS_EVERY = 35;   // boss at 35s and 70s of each level
 const BOSS_HP = 20;      // shots to take down the Space Billionaire
-const BOSS_PUMP = 5.2;   // $RYAN % for taking him down (used as-is)
+const BOSS_PUMP = 5.1;   // $RYAN % for taking him down (used as-is)
 const BLOCK_EVERY = 30;  // a blocker drops every 30 seconds
 const BLOCK_HP = 35;     // shots to destroy a blocker
 const BLOCK_KICK = 150;  // upward bounce speed added by each hit
@@ -850,7 +850,7 @@ function update(dt){
         k.bump = Math.max(-320, Math.min(k.bump, 0) - BLOCK_KICK);
         if (k.hp <= 0){
           k.gone = true;
-          moveRyan(4.3, k.x, k.y, true);   // blocker destroyed: +4.3%
+          moveRyan(3.8, k.x, k.y, true);   // blocker destroyed: +3.8%
           score += 1500;
           boom(k.x, k.y, '#4da3ff', 36); boom(k.x, k.y, '#fff', 20);
           SFX.bigBoom();
