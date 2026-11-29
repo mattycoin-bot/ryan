@@ -309,22 +309,22 @@ const SFX = {
   over(){ const t = tNow() + 0.2; [392, 370, 349].forEach((f, i) => tone(f, t + i*0.35, 0.32, 'square', 0.1)); tone(330, t + 1.05, 0.9, 'square', 0.1, 150); }
 };
 
-/* Original gritty beat-'em-up style chiptune loop (A minor, driving bass, kick/snare) */
+/* Original upbeat fighting-game style chiptune loop (E minor, syncopated lead, octave-bouncing bass) */
 const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
 const MEL = [
-  69,0,0,69, 72,0,69,0, 76,0,0,74, 72,0,69,0,     // Am
-  69,0,0,69, 72,0,74,0, 76,0,79,0, 76,74,72,0,    // Am
-  77,0,0,77, 76,0,74,0, 72,0,0,74, 72,0,69,0,     // F
-  67,0,0,71, 74,0,79,0, 77,0,74,0, 71,0,67,0,     // G
-  69,0,0,69, 72,0,69,0, 76,0,0,74, 72,0,69,0,     // Am
-  69,0,0,69, 72,0,76,0, 81,0,0,79, 76,0,72,0,     // Am
-  77,0,0,77, 81,0,77,0, 76,0,0,74, 72,0,74,0,     // F
-  76,0,80,0, 83,0,80,0, 76,0,0,74, 71,0,68,0      // E (turnaround)
+  76,0,76,0, 79,0,76,0, 0,74,0,76, 0,0,71,0,      // Em
+  72,0,72,0, 76,0,72,0, 0,71,0,72, 0,0,67,0,      // C
+  74,0,74,0, 78,0,81,0, 0,79,0,78, 0,76,74,0,     // D
+  75,0,0,78, 0,0,83,0, 81,0,78,0, 75,0,71,0,      // B
+  76,0,76,79, 0,83,0,79, 76,0,79,0, 83,0,88,0,    // Em
+  84,0,83,0, 79,0,76,0, 0,79,0,84, 0,83,79,0,     // C
+  81,0,79,0, 78,0,74,0, 0,78,0,81, 0,86,0,0,      // D
+  87,0,83,0, 78,0,75,0, 71,0,75,78, 83,0,0,0      // B (turnaround)
 ];
-const ROOTS = [45, 45, 41, 43, 45, 45, 41, 40];
+const ROOTS = [40, 36, 38, 35, 40, 36, 38, 35];
 const BAS = [];
 for (let b = 0; b < 8; b++) for (let s = 0; s < 16; s++)
-  BAS.push(s % 2 === 0 ? ROOTS[b] + (s % 8 === 6 ? 12 : 0) : 0);   // pumping eighth-note bass
+  BAS.push(s % 2 === 0 ? ROOTS[b] + (s % 4 === 2 ? 12 : 0) : 0);   // octave-bouncing bass
 const LOOP = MEL.length;
 let STEP = 60 / 150 / 4;
 let musicOn = false, mStep = 0, mNext = 0, mTimer = null;
@@ -334,8 +334,8 @@ function musicTick(){
     const i = mStep % LOOP, s = i % 16;
     if (MEL[i]){ tone(NOTE(MEL[i]), mNext, STEP*0.9, 'square', 0.03); tone(NOTE(MEL[i]) * 1.005, mNext, STEP*0.9, 'sawtooth', 0.012); }
     if (BAS[i]){ tone(NOTE(BAS[i]), mNext, STEP*1.6, 'triangle', 0.1); tone(NOTE(BAS[i]), mNext, STEP*1.2, 'square', 0.022); }
-    if (s === 0 || s === 8 || s === 10) tone(150, mNext, 0.12, 'sine', 0.22, 45);   // kick
-    if (s === 4 || s === 12) noise(mNext, 0.12, 0.13, 5000);                          // snare
+    if (s === 0 || s === 6 || s === 8) tone(150, mNext, 0.12, 'sine', 0.22, 45);   // kick
+    if (s === 4 || s === 12 || (i >= LOOP - 4 && s % 2 === 1)) noise(mNext, 0.12, 0.13, 5000);   // snare + fill
     if (s % 2 === 1) noise(mNext, 0.03, 0.02, 9000);                                  // hats
     mNext += STEP; mStep++;
   }
