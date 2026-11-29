@@ -563,9 +563,9 @@ function gameOver(){
   else if (rugSaved) rugLine = 'The rug pull took ' + pctShort(rugPct) + ', but your 🔒 lock caught it';
   else rugLine = 'The rug pull crashed $RYAN ' + pctShort(rugPct);
   $('ovText').innerHTML =
-    'You ran out of rockets and TSLA got bailed out. 🧶 ' + rugLine + '.' +
+    '💥 You lost all your rockets! 🧶 ' + rugLine + '.' +
     '<br><small>Level ' + level + ' · Score ' + s.toLocaleString() + ' · Best ' + best.toLocaleString() + '</small>' +
-    '<div class="endmsg">Try again? KEEP PUMPING $RYAN! 🚀</div>';
+    '<div class="endmsg">Let\'s try again! KEEP PUMPING $RYAN! 🚀</div>';
   $('rules').style.display = 'none';
   needCoin();
   $('ov').classList.remove('hide');
