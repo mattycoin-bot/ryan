@@ -864,6 +864,7 @@ function update(dt){
         if (k.hp <= 0){
           k.gone = true;
           moveRyan(3.8, k.x, k.y, true);   // blocker destroyed: +3.8%
+          moveTsla(-1);   // blocker destroyed: TSLA -1%
           score += 1500;
           boom(k.x, k.y, '#4da3ff', 36); boom(k.x, k.y, '#fff', 20);
           SFX.bigBoom();
