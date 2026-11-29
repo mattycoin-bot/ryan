@@ -463,7 +463,7 @@ const RUG_PULL = 0.5;       // game over: $RYAN −50%
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS','HODL','TO THE MOON'];
 let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
 let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
-let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0, lifeDue = false, lifeDrop = null;
+let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0, lifeDue = false, lifeDrop = null, lifeAt = 45;
 let blocks = [], blockT = BLOCK_EVERY, blockIdx = 0;
 let rugging = false, rugAge = 0, rugPct = 0, rugBefore = 0, rugSaved = false, shipX = 0, shipY = 0;
 let running = false, last = 0;
@@ -487,6 +487,7 @@ function reset(){
   tsla = TSLA0; ryan = ryanPrice; ryanStart = ryanPrice;
   lives = 3; score = 0;
   lifeDue = true; lifeDrop = null;   // level 1 gets one too
+  lifeAt = 10 + Math.random() * (LEVEL_TIME - 25);   // random time in the level
   spawnT = 0.8; goodT = 3; fireT = 0; bossT = BOSS_EVERY; elapsed = 0; flash = 0;
   level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0;
   rugging = false; rugAge = 0;
@@ -540,7 +541,8 @@ function levelUp(){
   floor = ryan;
   saveRyan(floor, (floor / ryanStart - 1) * 100);
   lvlBanner = 3.2;
-  lifeDue = true;   // a Diamond Hands FREE LIFE drops halfway through every level
+  lifeDue = true;   // one Diamond Hands FREE LIFE per level, at a random time
+  lifeAt = 10 + Math.random() * (LEVEL_TIME - 25);
   STEP = 60 / (150 * Math.pow(1.04, level - 1)) / 4; // music speeds up a little too
   SFX.levelUp();
   score += 1000 * level;
@@ -816,7 +818,7 @@ function update(dt){
   goods = goods.filter(g => !g.got);
 
   // FREE LIFE pickup: drops halfway through every second level. Fly into it; bullets pass through.
-  if (lifeDue && !lifeDrop && levelT <= LEVEL_TIME / 2){
+  if (lifeDue && !lifeDrop && LEVEL_TIME - levelT >= lifeAt){
     lifeDue = false;
     const x0 = Math.min(W - 110, Math.max(110, 60 + Math.random()*(W-120)));
     lifeDrop = {x:x0, x0, y:-40, w:56, h:56, vy:110 * spd, t:0};
