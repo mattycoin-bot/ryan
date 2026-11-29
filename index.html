@@ -762,7 +762,7 @@ function update(dt){
         b.dead = true; f.hp--;
         if (f.hp <= 0){
           if (f.k === 'fud'){ moveRyan(2, f.x, f.y); score += 250; boom(f.x, f.y, '#ffd400', 16); }
-          else { moveTsla(-2, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }
+          else { moveTsla(tsla <= 2 ? -10 : -2, f.x, f.y); score += 100; boom(f.x, f.y, '#ff3b3b', 14); }   // under $2 a share, each red candle knocks TSLA down 10%
           SFX.boom();
         } else SFX.tink();
       }
