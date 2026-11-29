@@ -52,7 +52,9 @@ html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,san
 .coin.drop{animation:drop .7s ease-in forwards}
 @keyframes drop{60%{transform:translateY(52px)}100%{transform:translateY(66px) scaleX(.15);opacity:0}}
 .credit{font-family:monospace;color:#ffd400;font-size:18px;letter-spacing:2px}
-.rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066}
+.rprice{font-family:monospace;font-size:20px;font-weight:900;color:#ffd400;text-shadow:0 0 12px #ffd40066;background:#111;border:2px solid #ffd400;border-radius:8px;padding:6px 14px}
+.rprice .up{color:#18c964}.rprice .dn{color:#ff3b3b}
+.endmsg{font-size:22px;font-weight:900;color:#fff;margin-top:4px}
 /* Insert coin: everything else disappears, a big coin drops into the slot, LOADING... */
 #loading{display:none;font-family:monospace;font-weight:900;font-size:28px;color:#ffd400;letter-spacing:4px;margin-top:22px;animation:blink 0.8s infinite}
 .overlay.loading #ovTitle,.overlay.loading #ovText,.overlay.loading #rules,.overlay.loading #rprice,.overlay.loading #coinBtn{display:none!important}
@@ -395,7 +397,8 @@ $('backBtn').addEventListener('click', () => {
 
 /* ---------- Ryan coin slot ---------- */
 function showRyan(){
-  $('rprice').textContent = '1 $RYAN = $' + fmtR(ryanPrice) + (lastPct === null ? '' : ' ' + pctLabel(lastPct));
+  $('rprice').innerHTML = (lastPct !== null && lastPct < 0 ? '📉' : '📈') + ' $RYAN $' + fmtR(ryanPrice) +
+    (lastPct === null ? '' : ' <span class="' + (lastPct >= 0 ? 'up' : 'dn') + '">' + pctLabel(lastPct) + '</span>');
 }
 
 function needCoin(){
@@ -553,18 +556,16 @@ function gameOver(){
   saveRyan(ryanPrice, lastPct);
   updateTicker();
   const tPct = (tsla / TSLA0 - 1) * 100;
-  $('ovTitle').textContent = 'RUG PULLED 🧶';
+  $('ovTitle').textContent = '🚨 TESLA GOT A TRUMP BAILOUT 🚨';
   $('ovTitle').style.color = '#ff3b3b';
   let rugLine;
-  if (rugSaved && Math.round(rugPct) >= 0) rugLine = '🔒 Your locked price saved you: $RYAN held at $' + fmtR(ryan);
-  else if (rugSaved) rugLine = 'The rug took ' + pctShort(rugPct) + ', but your 🔒 lock caught it at $' + fmtR(ryan);
+  if (rugSaved && Math.round(rugPct) >= 0) rugLine = 'Your 🔒 lock saved $RYAN from the rug pull';
+  else if (rugSaved) rugLine = 'The rug pull took ' + pctShort(rugPct) + ', but your 🔒 lock caught it';
   else rugLine = 'The rug pull crashed $RYAN ' + pctShort(rugPct);
   $('ovText').innerHTML =
-    rugLine +
-    '<br><br>$RYAN closed at $' + fmtR(ryan) + ' (' + pctLabel(roundPct) + ' this round)' +
-    '<br>TSLA closed at $' + tsla.toFixed(2) + ' (' + pctLabel(tPct) + ')' +
-    '<br>Reached level ' + level + ' · Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
-    '<br><br>Insert another Ryan Coin to buy the dip.';
+    'You ran out of rockets and TSLA got bailed out. 🧶 ' + rugLine + '.' +
+    '<br><small>Level ' + level + ' · Score ' + s.toLocaleString() + ' · Best ' + best.toLocaleString() + '</small>' +
+    '<div class="endmsg">Try again? KEEP PUMPING $RYAN! 🚀</div>';
   $('rules').style.display = 'none';
   needCoin();
   $('ov').classList.remove('hide');
@@ -585,13 +586,13 @@ function win(){
   saveRyan(ryanPrice, lastPct);
   updateTicker();
   draw();
-  $('ovTitle').textContent = '🏆 YOU WON! 🏆';
+  $('ovTitle').textContent = '🏆 YOU BANKRUPTED TESLA! 🏆';
   $('ovTitle').style.color = '#ffd400';
   $('ovText').innerHTML =
-    'TESLA IS BANKRUPT 📉 TSLA $0.00' +
-    '<br><br>$RYAN closed at $' + fmtR(ryan) + ' (' + pctLabel(roundPct) + ' this round). No rug pull for winners!' +
-    '<br>Reached level ' + level + ' · Score: ' + s.toLocaleString() + ' · Best: ' + best.toLocaleString() +
-    '<br><br>Insert another Ryan Coin to play again.';
+    'Congratulations! TSLA hit $0.00 📉' +
+    '<br><b style="color:#ff3b3b">However... 🚨 Trump bailed out Tesla. 🙄</b>' +
+    '<br><small>Level ' + level + ' · Score ' + s.toLocaleString() + ' · Best ' + best.toLocaleString() + '</small>' +
+    '<div class="endmsg">Play again? KEEP PUMPING $RYAN! 🚀</div>';
   $('rules').style.display = 'none';
   needCoin();
   $('ov').classList.remove('hide');
