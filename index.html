@@ -479,7 +479,7 @@ const RUG_PULL = 0.5;       // game over: $RYAN −50%
 const FUD = ['FUD','SEC','RECALL','SHORT','MARGIN CALL','PAPER HANDS','HODL','TO THE MOON'];
 let P, bullets, foes, goods, parts, stars, texts, pops, boss, banner;
 let tsla, ryan, ryanStart, lives, score, spawnT, goodT, fireT, bossT, elapsed, flash;
-let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0, lifeDue = false, lifeDrop = null, lifeAt = 45;
+let level = 1, levelT = LEVEL_TIME, floor = null, lvlBanner = 0, missionT = 0, lifeDue = false, lifeDrop = null, lifeAt = 45, miss = null;
 let blocks = [], blockT = BLOCK_EVERY, blockIdx = 0;
 let rugging = false, rugAge = 0, rugPct = 0, rugBefore = 0, rugSaved = false, shipX = 0, shipY = 0;
 let running = false, last = 0;
@@ -505,7 +505,7 @@ function reset(){
   lifeDue = true; lifeDrop = null;   // level 1 gets one too
   lifeAt = 10 + Math.random() * (LEVEL_TIME - 25);   // random time in the level
   spawnT = 0.8; goodT = 3; fireT = 0; bossT = BOSS_EVERY; elapsed = 0; flash = 0;
-  level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0;
+  level = 1; levelT = LEVEL_TIME; floor = null; lvlBanner = 0; miss = null;
   rugging = false; rugAge = 0;
   missionT = 3.5;
   blocks = []; blockT = BLOCK_EVERY; blockIdx = 0;
@@ -705,6 +705,7 @@ function update(dt){
   levelT -= dt;
   if (levelT <= 0) levelUp();
   if (lvlBanner > 0) lvlBanner -= dt;
+  if (miss && (miss.t -= dt) <= 0) miss = null;
   if (missionT > 0) missionT -= dt;
 
   // Move player
@@ -739,7 +740,7 @@ function update(dt){
     if (B.life <= 0) B.leaving = true;
     if (B.leaving){
       B.y -= 320*dt;
-      if (B.y < -120){ boss = null; moveTsla(5); SFX.tslaUp(); flash = 0.2; } // got away: TSLA +5%
+      if (B.y < -120){ boss = null; moveTsla(5); SFX.tslaUp(); flash = 0.2; miss = {a:'YOU MISSED THE BOSS!', b:'PENALTY: TSLA +5%', t:2.2}; } // got away: TSLA +5%
     } else {
       const baseY = H*0.2;
       B.y += ((baseY + Math.sin(B.t*3.2)*50) - B.y) * Math.min(1, dt*4);
@@ -814,7 +815,7 @@ function update(dt){
     if (f.hp > 0 && f.y - f.h/2 > H){
       f.hp = 0; flash = 0.15;
       if (f.k === 'fud'){ moveRyan(-3); SFX.bad(); }
-      else { moveTsla(3); SFX.tslaUp(); }
+      else { moveTsla(3); SFX.tslaUp(); if (!miss || miss.t < 1.2) miss = {a:'YOU MISSED A RED CANDLE!', b:'PENALTY: TSLA +3%', t:1.3}; }
     }
   }
   foes = foes.filter(f => f.hp > 0);
@@ -909,7 +910,7 @@ function update(dt){
     if (!k.gone && k.y - k.h/2 > H){
       k.gone = true;
       moveTsla(2.5);
-      texts.push({x:k.x, y:H - 40, t:'GOT AWAY! TSLA +2.5%', c:'#ff3b3b', life:1.2});
+      miss = {a:'YOU MISSED THE ' + k.label + '!', b:'PENALTY: TSLA +2.5%', t:2.2};
       SFX.tslaUp();
     }
   }
@@ -1165,6 +1166,25 @@ function draw(){
     cx.fillStyle = '#ff3b3b'; cx.fillText('🎯 BANKRUPT TESLA!', W/2, H*0.42);
     cx.font = 'bold ' + Math.min(20, W/20) + 'px Arial'; cx.fillStyle = '#ffd400';
     cx.fillText('Shoot TSLA down to $0.00 to WIN', W/2, H*0.42 + 38);
+    cx.globalAlpha = 1;
+  }
+
+  // Missed boss / blocker / red candle banner
+  if (!rugging && miss && lvlBanner <= 0){
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.globalAlpha = Math.min(1, miss.t * 2);
+    const y = H * 0.58, maxW = W - 24;
+    const fit = (txt, size, weight) => {           // shrink text until it fits the screen
+      cx.font = weight + ' ' + size + 'px Arial';
+      const w = cx.measureText(txt).width;
+      if (w > maxW){ size = Math.floor(size * maxW / w); cx.font = weight + ' ' + size + 'px Arial'; }
+      return size;
+    };
+    const big = fit(miss.a, Math.min(30, W / 12), '900');
+    cx.lineWidth = 5; cx.strokeStyle = '#000';
+    cx.strokeText(miss.a, W/2, y); cx.fillStyle = '#ff3b3b'; cx.fillText(miss.a, W/2, y);
+    fit(miss.b, Math.min(22, W / 16), 'bold');
+    cx.strokeText(miss.b, W/2, y + big + 8); cx.fillStyle = '#fff'; cx.fillText(miss.b, W/2, y + big + 8);
     cx.globalAlpha = 1;
   }
 
